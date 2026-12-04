@@ -1,0 +1,7 @@
+# Puntos de entrada del juego que el trazado no deduce solo.
+0xE980   # arranque: NB4 acaba en jp 0xE980
+0xDD00   # la musica: el juego pone "call 0xDD00" en H.KEYI (0xFD9A)
+!tabla 0xD317 3   # 0xD30E: ld hl,0xD317 + 2 * (ix+10) ... jp (hl)
+!tabla 0xCF7E 29  # los manejadores de cada tipo de objeto: 0xCCAC ld hl,0xCF7E + 2 * tipo, y call 0xD316 (jp (hl))
+0xC3A4   # el jr de 0xC3A2 se reescribe (0xC316 pone su desplazamiento): desplazar a la derecha, de 0xC3A4 en adelante
+0xC3CC   # y a la izquierda, de 0xC3CC en adelante

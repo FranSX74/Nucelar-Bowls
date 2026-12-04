@@ -1,0 +1,436 @@
+B 0xDD00 ===== LA MUSICA (H.KEYI) =====
+L 0xDD00 musica  En cada interrupcion (H.KEYI = call 0xDD00): los dos canales, una nota de 4 bytes cuando se acaba la anterior
+C 0xDD00 sin interrupciones
+C 0xDD01 se guarda todo: esto corre dentro de la interrupcion
+C 0xDD09 las ranuras de ahora
+C 0xDD0C la RAM en las paginas 0 y 1: la musica esta en 0x2000
+C 0xDD11 cuadros que le quedan a la nota del canal A
+C 0xDD15 se acabo: la siguiente
+C 0xDD17 si no, uno menos
+L 0xDD1C nota_a  La nota siguiente del canal A: periodo (registros 0 y 1), volumen (8) y duracion
+C 0xDD1C el puntero del canal A
+C 0xDD1F periodo, byte bajo...
+C 0xDD21 ...al registro 0
+C 0xDD25 periodo, byte alto...
+C 0xDD27 ...al registro 1
+C 0xDD2C el volumen: 0xFF acaba la musica (0xDD78)
+C 0xDD31 al registro 8
+C 0xDD36 la duracion en cuadros
+C 0xDD38 el puntero avanza 4
+L 0xDD3E canal_b  Lo mismo con el canal B (registros 2, 3 y 9)
+L 0xDD49 nota_b  La nota siguiente del canal B
+C 0xDD49 el puntero del canal B
+C 0xDD4E al registro 2
+C 0xDD55 al registro 3
+C 0xDD5F volumen al registro 9
+C 0xDD64 la duracion
+L 0xDD6C sale_musica  Las ranuras de antes y todo como estaba
+C 0xDD6C las ranuras de antes
+C 0xDD6F los registros
+L 0xDD78 fin_musica  Volumen 0xFF: la musica se acaba, H.KEYI vuelve a ser ret y los dos canales callan
+C 0xDD7B no es el final: vuelve
+C 0xDD7C el final: se tira la vuelta de 0xDD78
+C 0xDD7D ret en H.KEYI: ya no se llama
+C 0xDD82 volumen del canal B a 0
+C 0xDD89 volumen del canal A a 0
+L 0xDD92 psg  Escribe E en el registro A del PSG
+C 0xDD92 el registro
+C 0xDD96 el valor
+B 0xE980 ===== EL ARRANQUE =====
+L 0xE980 arranque  Entrada desde NB4: busca la RAM de las paginas 0 y 1, deja solo la pagina 1 con RAM y monta el menu
+C 0xE980 sin interrupciones
+C 0xE981 la pila
+C 0xE984 las ranuras de ahora (la BIOS en la 0 y el BASIC en la 1)
+C 0xE986 se guardan
+C 0xE987 se prueba desde 0 en las paginas 0 y 1
+C 0xE98C encontrada
+C 0xE98E la siguiente
+L 0xE991 prueba_ranuras  Como 0x870E de NB3: Z si con A hay RAM en 0x0000 y en 0x4000
+L 0xE9A4 es_ram  Como 0x8721: Z si (HL) es RAM
+L 0xE9AD guarda_ranura  La ranura de la RAM se apunta en 0xE9BC; la pagina 1 se queda con RAM y la 0 con la BIOS
+C 0xE9AD la ranura de las paginas 0 y 1
+C 0xE9B0 solo la de la pagina 1
+C 0xE9B3 las de antes...
+C 0xE9B4 ...sin la pagina 1...
+C 0xE9B6 ...con la RAM en la 1
+C 0xE9B7 la BIOS en la 0 y la RAM en la 1
+C 0xE9BA salta el byte de la variable
+L 0xE9BD menu  El menu: pantalla, dibujos, textos y la musica, y espera 1, 2 o 0
+C 0xE9BD CAPST = 1: mayusculas
+C 0xE9C3 la musica callada y el PSG a cero
+C 0xE9C7 el bufer de la pantalla (0x4000-0x5BCE) a cero
+C 0xE9D4 color 15 (blanco)...
+C 0xE9D9 ...sobre negro, borde negro
+C 0xE9E1 SCREEN 2
+C 0xE9E3 CHGMOD
+C 0xE9E6 la pantalla apagada mientras se monta
+C 0xE9E9 el primer tercio en 0x1B (negro sobre amarillo claro): el camion
+C 0xE9EE 0x800 bytes de color
+C 0xE9F4 los otros dos tercios en blanco sobre negro
+C 0xE9FF tres franjas de color para las opciones...
+C 0xEA02 ...0xB1...
+C 0xEA07 ...0x91...
+C 0xEA0C ...y 0xD1
+C 0xEA11 el camion: del dibujo 0xB553 al bufer...
+C 0xEA1D ...(0xEDA0)
+C 0xEA20 las opciones grandes (0xBC95)...
+C 0xEA27 ...en la VRAM 0x0914
+C 0xEA2C se pintan
+C 0xEA2F el diablo (0xB2D1)...
+C 0xEA36 ...en la VRAM 0x1008
+C 0xEA3E sigue en 0xEABA
+L 0xEA40 pinta_dibujo  Un dibujo de B filas de C caracteres (8 bytes cada uno) de HL a la VRAM DE, columna a columna
+C 0xEA40 filas
+C 0xEA43 caracteres por fila
+C 0xEA47 cuantas veces mas
+L 0xEA4C dibujo_byte  Un byte del dibujo a la VRAM y el siguiente 8 bytes mas alla (la fila de abajo del caracter)
+C 0xEA4E WRTVRM
+C 0xEA53 ocho bytes mas
+C 0xEA5B el siguiente
+C 0xEA5E la fila siguiente
+C 0xEA63 vuelve al principio de la fila, una fila de caracteres mas abajo
+L 0xEA82 dibujo_linea  La linea siguiente del caracter
+L 0xEA99 siguiente_vram  El byte siguiente en el orden de SCREEN 2: al pasar de 8 lineas, al caracter de abajo
+C 0xEA9E la linea dentro del caracter
+C 0xEAAB al caracter de abajo: 0xF8 mas
+L 0xEAB3 dibujo_otra  Otra linea con el ancho entero
+L 0xEAB8 fin_dibujo  Ya esta
+L 0xEABA colores_menu  Los colores del menu: franjas, recuadros y los textos de los autores
+C 0xEABA 0x91 (rojo sobre negro)
+C 0xEABC desde 0x3008
+C 0xEABF 8 filas de 0x58 bytes
+C 0xEAC2 WRTVRM
+C 0xEACD la fila siguiente
+C 0xEAD5 0xB1 (amarillo sobre negro)
+C 0xEB04 0xB1 debajo del diablo
+C 0xEB11 0x71 (cian sobre negro): SOFTWARE ESPANOL
+C 0xEB1E los textos: PROGRAMADO, POR, los autores...
+C 0xEB6B la musica del menu (0xF05B)
+C 0xEB6E H.KEYI = call 0xDD00
+C 0xEB76 el canal A desde 0x2000
+C 0xEB7C el canal B desde 0x2A00
+C 0xEB82 la primera nota a los 5 cuadros
+L 0xEB8B menu_espera  Espera 1 (teclado), 2 (mando) o 0 (jugar) en la fila 0 del teclado
+C 0xEB8B la pantalla encendida
+C 0xEB8E la fila 0
+C 0xEB8F SNSMAT
+C 0xEB92 bit 1: tecla 1
+C 0xEB96 bit 2: tecla 2
+C 0xEB9A bit 0: tecla 0
+C 0xEB9F la musica: cuando acaba, vuelve a empezar
+L 0xEBA4 elige_teclado  1: teclado; calla la musica, apunta 0 en 0xE906 y la flecha a la opcion 1
+C 0xEBA4 la musica callada
+C 0xEBA9 los dos volumenes a 0
+C 0xEBB7 0xE906 = 0: teclado
+C 0xEBBB la flecha junto a la opcion 1
+C 0xEBCA y borra la de la opcion 2
+L 0xEBE4 elige_mando  2: mando; apunta 1 en 0xE906 y la flecha a la opcion 2
+C 0xEBF7 0xE906 = 1: el mando 1 de GTSTCK
+L 0xEC26 pinta_bytes  A-1 grupos de 8 bytes de HL a la VRAM DE, en el orden de SCREEN 2
+L 0xEC3F texto  Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra)
+C 0xEC3F la letra
+L 0xEC42 letra  La letra A de la fuente, sus 8 bytes, a la VRAM
+C 0xEC42 la fuente
+C 0xEC4A 8 bytes por letra: avanza la letra
+C 0xEC53 sus 8 bytes...
+C 0xEC59 ...a la VRAM
+C 0xEC61 una letra menos
+C 0xEC62 la siguiente
+L 0xEC80 menu_musica  Llamada en cada vuelta del menu: va a 0xF064
+L 0xEC84 desplaza_bufer  Desplaza el bufer un bit a la izquierda, 64 filas de 32 bytes, y lo vuelca (el camion se mueve)
+C 0xEC8A el bit que entra por la derecha: el de la izquierda de la fila
+C 0xEC90 cada byte de la fila, de derecha a izquierda
+L 0xEC98 vuelca_camion  Las 8 columnas de caracteres del bufer (desde 0x4000) a la VRAM 0
+L 0xECA8 vuelca_columnas  B columnas del bufer (filas de 32 bytes) al orden de SCREEN 2, pasando por la RAM de la pagina 0, y a la VRAM
+C 0xECAC la RAM en la pagina 0...
+C 0xECAF ...sin interrupciones
+C 0xECB2 C = 0
+C 0xECBE un byte del bufer...
+C 0xECBF ...en la RAM de 0x0000, en el orden de SCREEN 2
+C 0xECC2 8 bytes mas alla: la linea siguiente del caracter
+C 0xECD2 la fila siguiente de caracteres
+C 0xECD9 la longitud
+C 0xECDA de 0x0000 a la VRAM
+C 0xECDD las ranuras de antes
+L 0xECE2 a_vram  BC bytes de DE a la VRAM HL, por los puertos
+C 0xECE3 la direccion de la VRAM, byte bajo...
+C 0xECE6 ...y alto, con el bit de escritura
+C 0xECED cada byte...
+C 0xECEE ...al puerto 0x98
+L 0xECF7 franja  Una franja de color: 2 filas de 0x78 bytes con A desde HL
+C 0xECFA WRTVRM
+C 0xED01 al principio de la fila de abajo
+L 0xEDA0 copia_camion  El camion al bufer: 64 filas de 29 bytes y tres ceros al final de cada fila
+C 0xEDA0 el dibujo (0xB553 + 2)
+C 0xEDA3 el bufer
+C 0xEDA6 64 filas
+C 0xEDA9 29 bytes
+C 0xEDAF los 3 que faltan hasta 32, a cero
+L 0xEDBC juega  0: jugar. Calla la musica y monta la pantalla del juego: el marcador, sus textos y sus figuras
+C 0xEDBC la musica callada
+C 0xEDCF los patrones a cero
+C 0xEDDA el primer tercio de color en 0x91
+C 0xEDE5 el resto en 0xB1
+C 0xEDFB y la columna de la derecha
+L 0xEE26 marcador  Los textos del marcador (TIEMPO...), las figuras de las esquinas y sus colores
+C 0xEE26 TIEMPO y lo demas
+C 0xEE32 la figura de la izquierda...
+C 0xEE3D ...y la de la derecha
+C 0xEE48 0xF1: blanco sobre negro
+L 0xEE79 marcador_2  El ultimo texto del marcador y al juego
+C 0xEE85 a MPDBPP: partida nueva
+L 0xEE88 musica_juego  Pone la musica: H.KEYI = call 0xDD00 y los dos canales desde el principio
+C 0xEE88 call 0xDD00...
+C 0xEE8E ...en H.KEYI
+C 0xEE93 canal A
+C 0xEE99 canal B
+C 0xEE9F la primera nota a los 5 cuadros
+L 0xEEA8 fin_mal  Se acabo: musica y los cuatro textos de MALA SUERTE BOWLS; una tecla y al menu
+C 0xEEAB los textos (0xEF68)
+C 0xEECF vacia el teclado...
+C 0xEED2 ...y espera una tecla
+C 0xEED5 al menu
+L 0xEED8 fin_bien  El final: musica, FELICIDADES y los creditos, el dibujo del final; una tecla y al menu
+C 0xEEDB los textos (0xEFB4)
+C 0xEF1F dos franjas de color
+C 0xEF39 el rotulo STAR BOWLS (0xDC00)
+C 0xEF48 vacia el teclado y espera una tecla
+C 0xEF4E al menu
+L 0xEF26 franja_1  Color 0xF1 en 0x3050
+L 0xEF33 franja_2  Color 0x17 en 0x3150
+L 0xF05B empieza_musica  La musica del menu: apunta que suena y devuelve 0xDD00 para H.KEYI
+L 0xF064 sigue_musica  Si la musica del menu se ha acabado (H.KEYI = ret), el camion se mueve; si suena, se vuelca una vez
+C 0xF067 suena aun?
+C 0xF06B la primera vuelta...
+C 0xF074 ...vuelca el camion
+C 0xF077 acabada: el camion se desplaza
+L 0xF07D calla  H.KEYI = ret y el PSG a cero (GICINI)
+C 0xEA82 se guarda el puntero
+C 0xEA84 el ancho del dibujo...
+C 0xEA89 ...x 8
+C 0xEA8F sin acarreo
+C 0xEA90 vuelta al principio de la fila
+C 0xEA94 y una linea mas abajo
+C 0xEA97 sigue con el ancho entero
+C 0xE9A4 la prueba
+C 0xE9A6 lo que habia
+C 0xE9A7 se escribe 7...
+C 0xE9A8 ...y se lee
+C 0xE9A9 Z si se ha quedado: RAM
+C 0xE9AB lo de antes en su sitio
+C 0xE9AC vuelve con Z o NZ
+C 0xE991 se guarda el valor
+C 0xE992 las ranuras de prueba
+C 0xE994 la pagina 0
+C 0xE997 es RAM?
+C 0xE99B no
+C 0xE99C la pagina 1
+C 0xE99F es RAM?
+C 0xEADC WRTVRM
+C 0xEADF el siguiente
+C 0xEAE0 24 bytes
+C 0xEAE2 la fila de abajo
+C 0xEAE6 otros 24
+C 0xEAE8 WRTVRM
+C 0xEAEB el siguiente
+C 0xEAEC 24 bytes
+C 0xEAEE la fila de abajo
+C 0xEAF2 8 bytes
+C 0xEB0B WRTVRM
+C 0xEB0E el siguiente
+C 0xEB0F 0x58 bytes
+C 0xEB18 WRTVRM
+C 0xEB1B el siguiente
+C 0xEB1C 0x58 bytes
+C 0xEE4F WRTVRM
+C 0xEE52 el siguiente
+C 0xEE53 0x30 bytes
+C 0xEE55 la otra mitad
+C 0xEE5A WRTVRM
+C 0xEE5D el siguiente
+C 0xEE5E 0x30 bytes
+C 0xEE60 0xB1: amarillo claro sobre negro
+C 0xEE62 en 0x2028
+C 0xEE67 8 bytes
+C 0xEE69 WRTVRM
+C 0xEE6C el siguiente
+C 0xEE6D 8 bytes
+C 0xEF21 desde 0x3050
+C 0xEF24 0x68 bytes
+C 0xEF26 WRTVRM
+C 0xEF29 el siguiente
+C 0xEF2A 0x68 bytes
+C 0xEF2C 0x17: negro sobre cian
+C 0xEF2E desde 0x3150
+C 0xEF33 WRTVRM
+C 0xEF36 el siguiente
+C 0xEF37 0x68 bytes
+C 0xEF3D desde 0xDC02
+C 0xEF40 A = 3: dos tandas de filas (0xEA40 baja A)
+C 0xEF42 en la VRAM 0x1050
+C 0xEF45 se pinta
+C 0xEC26 8 bytes, C = 1
+C 0xEC29 una vez menos
+C 0xEC2D ya esta
+C 0xEC2E el byte...
+C 0xEC30 ...a la VRAM
+C 0xEC34 el siguiente
+C 0xEC35 el byte siguiente en el orden de SCREEN 2
+C 0xEC38 8 bytes
+C 0xEC3A cuantas quedan
+C 0xEC3D otra
+C 0xEC98 el bufer desde 0x4000
+C 0xEC9B a la VRAM 0
+C 0xECA2 8 columnas
+C 0xECA4 al orden de SCREEN 2 y a la VRAM
+C 0xECA7 ya esta
+C 0xECA8 las columnas
+C 0xECA9 las ranuras de ahora
+C 0xECB4 se guardan B y C...
+C 0xECB5 ...y el destino
+C 0xECB6 cada columna
+C 0xECB8 8 lineas
+C 0xECBC 32 filas
+C 0xECC8 el siguiente del bufer
+C 0xECC9 32
+C 0xECCC la linea siguiente
+C 0xECCE 8
+C 0xECE0 interrupciones
+C 0xECE1 ya esta
+C 0xEEB1 MALA SUERTE BOWLS en la VRAM 0x0538
+C 0xEEB7 LA RADIACION ACABO CONTIGO en 0x0718
+C 0xEEBF EL RETO SIGUE EN PIE en 0x1330
+C 0xEEC7 NUCLEAR BOWLS en 0x1548
+C 0xEEE1 FELICIDADES HAS TERMINADO EL en 0x0610
+D 0xDC00 0xDD00 rotulo_star_bowls  El rotulo STAR BOWLS del final (0xEF39): cabecera de 8x13 caracteres, datos desde 0xDC02 (0xEF39 lo pinta con A = 3 en 0xEA40)
+D 0xDD9A 0xDDA0 vars_musica  La musica: puntero de cada canal y cuadros que le quedan a cada nota
+D 0xDDA0 0xE32B libre_dda0  Ceros (y unos restos de 00 00 FF FF)
+D 0xE32B 0xE370 vars_iniciales  Las variables de una partida nueva, que 0xC200 copia a 0xE93B: vidas, tiempo, sala de salida, ascensor, vagoneta, balas, inventario y los 16 objetos (sala, Y, X)
+F 0xE32B 8
+D 0xE370 0xE3A0 ficha_bowls  Las fichas de Bowls: la de partida nueva (0xE370), la de vuelta tras morir (0xE380) y la de la entrada en la sala (0xE390)
+F 0xE370 8
+D 0xE3A0 0xE448 objetos  Las fichas de los objetos de la sala, 16 bytes cada una; 0xFF acaba
+F 0xE3A0 8
+D 0xE448 0xE500 vecinos  Las salas vecinas de cada sala (4 bytes: izquierda, derecha, arriba, abajo), de la 0 a la 45 (0xCBD1)
+F 0xE448 4
+D 0xE500 0xE800 lista_dibujo  La lista de lo que hay que dibujar en el cuadro (0xE900 apunta al final)
+D 0xE800 0xE900 inversion  Cada byte con sus bits al reves: los sprites mirando a la izquierda
+F 0xE800 16
+D 0xE900 0xE980 vars  Variables del juego
+F 0xE900 16
+D 0xE9BC 0xE9BD ranura_ram  La ranura de la RAM (0xE9AD); entre el arranque y el bucle, la otra
+D 0xEAB9 0xEABA cuenta_filas  Contador de 0xEA40
+D 0xEC68 0xEC75 sin_llamar_ec68  Una rutina que nadie llama: 8 bytes de HL a la VRAM en DE (como la de 0xC835)
+D 0xEC75 0xEC80 sobra_ec75  Restos
+D 0xED7B 0xED7C cuenta_ed7b  Contador de 0xEC26
+D 0xED7C 0xED9E flecha  La flecha del menu: 3 filas de 2 caracteres (0xEBBB)
+D 0xED9E 0xEDA0 blancos  Dos espacios para borrar la otra flecha
+D 0xED0A 0xED1C texto_ED0A  Texto (menu): 'PROGRAMADO'
+D 0xED1C 0xED1F texto_ED1C  Texto (menu): 'POR'
+D 0xED1F 0xED2B texto_ED1F  Texto (menu): 'MANUEL ARANA'
+D 0xED2B 0xED38 texto_ED2B  Texto (menu): 'AMADEO CAMPOS'
+D 0xED38 0xED45 texto_ED38  Texto (menu): 'MARIO DE LUIS'
+D 0xED45 0xED54 texto_ED45  Texto (menu): '@ DIABOLIC 1986'
+D 0xED54 0xED5F texto_ED54  Texto (menu): 'VERSION MSX'
+D 0xED5F 0xED6E texto_ED5F  Texto (menu): 'GERMAN SALVADOR'
+D 0xED6E 0xED7B texto_ED6E  Texto (menu): 'FRANCISCO PAZ'
+D 0xEE08 0xEE26 texto_EE08  Texto (marcador): '$%$&$%$&$%$&$%$&$%$&$%$&$%$&$%'
+D 0xEE73 0xEE79 texto_EE73  Texto (marcador): 'TIEMPO'
+D 0xEF68 0xEF79 texto_EF68  Texto (fin): 'MALA SUERTE BOWLS'
+D 0xEF79 0xEF93 texto_EF79  Texto (fin): 'LA RADIACION ACABO CONTIGO'
+D 0xEF93 0xEFA7 texto_EF93  Texto (fin): 'EL RETO SIGUE EN PIE'
+D 0xEFA7 0xEFB4 texto_EFA7  Texto (fin): 'NUCLEAR BOWLS'
+D 0xEFB4 0xEFD0 texto_EFB4  Texto (final): 'FELICIDADES HAS TERMINADO EL'
+D 0xEFD0 0xEFDD texto_EFD0  Texto (final): 'NUCLEAR BOWLS'
+D 0xEFDD 0xEFE9 texto_EFDD  Texto (final): 'LAS PROXIMAS'
+D 0xEFE9 0xEFFB texto_EFE9  Texto (final): 'AVENTURAS DE BOWLS'
+D 0xEFFB 0xF00C texto_EFFB  Texto (final): 'CONTINUARAN EN EL'
+D 0xF00C 0xF022 texto_F00C  Texto (final): 'STAR BOWLS @ COPYRIGHT'
+D 0xF022 0xF038 texto_F022  Texto (final): 'DIABOLIC SOFTWARE 1987'
+D 0xF038 0xF055 texto_F038  Texto (final): 'TODOS LOS DERECHOS RESERVADOS'
+D 0xEF51 0xEF68 sin_llamar_ef51  Una rutina que nadie llama: el color de la pantalla (la misma que 0xE9E9)
+D 0xF055 0xF05B sobra_f055  Restos del texto
+D 0xF086 0xF087 musica_encendida  1 mientras suena la musica del menu (0xF05B)
+D 0xF087 0xF101 sobra_f087  Restos y ceros (los dos ultimos bytes del fichero no llegan: 0xF98F)
+# --- AUTO (tools/anota.py): se rehace entero ---
+C 0xDD22 psg: Escribe E en el registro A del PSG
+C 0xDD29 psg: Escribe E en el registro A del PSG
+C 0xDD2D fin_musica: Volumen 0xFF: la musica se acaba, H.KEYI vuelve a ser ret y los dos ca
+C 0xDD33 psg: Escribe E en el registro A del PSG
+C 0xDD3B 0xDD9E musica: cuadros que le quedan a la nota del canal A
+C 0xDD3E 0xDD9F musica: cuadros que le quedan a la nota del canal B
+C 0xDD44 0xDD9F musica: cuadros que le quedan a la nota del canal B
+C 0xDD50 psg: Escribe E en el registro A del PSG
+C 0xDD57 psg: Escribe E en el registro A del PSG
+C 0xDD5B fin_musica: Volumen 0xFF: la musica se acaba, H.KEYI vuelve a ser ret y los dos ca
+C 0xDD61 psg: Escribe E en el registro A del PSG
+C 0xDD66 0xDD9C musica: puntero del canal B
+C 0xDD69 0xDD9F musica: cuadros que le quedan a la nota del canal B
+C 0xDD7F 0xFD9A H.KEYI: aqui se engancha la musica (call 0xDD00, o ret para callarla)
+C 0xDD86 psg: Escribe E en el registro A del PSG
+C 0xDD8D psg: Escribe E en el registro A del PSG
+C 0xE989 prueba_ranuras: Como 0x870E de NB3: Z si con A hay RAM en 0x0000 y en 0x4000
+C 0xE9D6 0xF3E9 FORCLR
+C 0xE9DB 0xF3EA BAKCLR
+C 0xE9DE 0xF3EB BDRCLR
+C 0xEA04 franja: Una franja de color: 2 filas de 0x78 bytes con A desde HL
+C 0xEA09 franja: Una franja de color: 2 filas de 0x78 bytes con A desde HL
+C 0xEA0E franja: Una franja de color: 2 filas de 0x78 bytes con A desde HL
+C 0xEA3B pinta_dibujo: Un dibujo de B filas de C caracteres (8 bytes cada uno) de HL a la VRA
+C 0xEB27 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB2F texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB37 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB3F texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB47 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB4F texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB57 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB5F texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB67 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEB73 0xFD9A H.KEYI: aqui se engancha la musica (call 0xDD00, o ret para callarla)
+C 0xEB79 0xDD9A musica: puntero del canal A
+C 0xEB7F 0xDD9C musica: puntero del canal B
+C 0xEB84 0xDD9E musica: cuadros que le quedan a la nota del canal A
+C 0xEB87 0xDD9F musica: cuadros que le quedan a la nota del canal B
+C 0xEB9C juega: 0: jugar. Calla la musica y monta la pantalla del juego: el marcador, 
+C 0xEBA6 0xFD9A H.KEYI: aqui se engancha la musica (call 0xDD00, o ret para callarla)
+C 0xEBB8 0xE906 control elegido en el menu (0 teclado, 1 mando)
+C 0xEBC7 pinta_dibujo: Un dibujo de B filas de C caracteres (8 bytes cada uno) de HL a la VRA
+C 0xEBD3 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEBDF texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEBE6 0xFD9A H.KEYI: aqui se engancha la musica (call 0xDD00, o ret para callarla)
+C 0xEBF9 0xE906 control elegido en el menu (0 teclado, 1 mando)
+C 0xEC08 pinta_dibujo: Un dibujo de B filas de C caracteres (8 bytes cada uno) de HL a la VRA
+C 0xEC14 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEC20 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEC81 sigue_musica: Si la musica del menu se ha acabado (H.KEYI = ret), el camion se mueve
+C 0xEC88 la ficha en HL
+C 0xEDBE 0xFD9A H.KEYI: aqui se engancha la musica (call 0xDD00, o ret para callarla)
+C 0xEE2F texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEE3A pinta_bytes: A-1 grupos de 8 bytes de HL a la VRAM DE, en el orden de SCREEN 2
+C 0xEE45 pinta_bytes: A-1 grupos de 8 bytes de HL a la VRAM DE, en el orden de SCREEN 2
+C 0xEE82 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEE8B 0xFD9B H.KEYI: la direccion del call
+C 0xEE90 0xFD9A H.KEYI: aqui se engancha la musica (call 0xDD00, o ret para callarla)
+C 0xEE96 0xDD9A musica: puntero del canal A
+C 0xEE9C 0xDD9C musica: puntero del canal B
+C 0xEEA1 0xDD9E musica: cuadros que le quedan a la nota del canal A
+C 0xEEA4 0xDD9F musica: cuadros que le quedan a la nota del canal B
+C 0xEEA8 musica_juego: Pone la musica: H.KEYI = call 0xDD00 y los dos canales desde el princi
+C 0xEEB4 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEEBC texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEEC4 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEECC texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEED8 musica_juego: Pone la musica: H.KEYI = call 0xDD00 y los dos canales desde el princi
+C 0xEEE4 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEEEC texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEEF4 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEEFC texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEF04 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEF0C texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEF14 texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xEF1C texto: Escribe C letras desde IX en la VRAM DE (la fuente: 0xBED9 + 8 x letra
+C 0xF05D 0xF086 la musica del menu suena
+C 0xF064 0xFD9A H.KEYI: aqui se engancha la musica (call 0xDD00, o ret para callarla)
+C 0xF071 0xF086 la musica del menu suena
+C 0xF07A desplaza_bufer: Desplaza el bufer un bit a la izquierda, 64 filas de 32 bytes, y lo vu
+C 0xF07F 0xFD9A H.KEYI: aqui se engancha la musica (call 0xDD00, o ret para callarla)

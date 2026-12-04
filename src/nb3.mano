@@ -1,0 +1,59 @@
+B 0x8700 ===== LA RAM DE LA PAGINA 0 (BLOAD"cas:",R) =====
+L 0x8700 busca_ram  Busca la ranura que da RAM en las paginas 0 y 1 a la vez, la apunta en 0x87FF y deja la de antes
+C 0x8700 sin interrupciones: la BIOS de la pagina 0 se va a quitar
+C 0x8701 las ranuras de ahora
+C 0x8703 se guardan para volver
+C 0x8704 las paginas 2 y 3 como estan; se prueba con 0 en las 0 y 1
+C 0x8706 hay RAM en la 0 y la 1 con este valor?
+C 0x8709 si: ya esta
+C 0x870B el siguiente: la pagina 0 cambia primero y la 1 cada cuatro
+C 0x870C otra vez
+L 0x870E prueba_ranuras  Pone las ranuras A y mira si hay RAM en 0x0000 y en 0x4000 (Z si en las dos)
+C 0x870E se guarda el valor
+C 0x870F las ranuras de prueba
+C 0x8711 la pagina 0
+C 0x8714 es RAM?
+C 0x8717 el valor, para devolverlo
+C 0x8718 no: NZ
+C 0x8719 la pagina 1
+C 0x871C es RAM?
+C 0x871F el valor; Z si las dos
+L 0x8721 es_ram  Escribe 7 en (HL), lo lee y deja lo que habia: Z si es RAM
+C 0x8721 la prueba
+C 0x8723 lo que habia
+C 0x8724 se escribe 7...
+C 0x8725 ...y se lee
+C 0x8726 Z si se ha quedado
+C 0x8728 lo de antes, en su sitio
+C 0x8729 vuelve con Z o NZ
+L 0x872A apunta_ram  La ranura encontrada, en 0x87FF, y las de antes otra vez
+C 0x872D las ranuras de antes
+C 0x872E de nuevo la BIOS y el BASIC
+C 0x8730 interrupciones otra vez
+C 0x8731 vuelta al BASIC (linea 80)
+L 0x8732 copia_musica  USR de la linea 90: NBMUSC, de 0x8800 a 0x0000 (0x1100 bytes, el ultimo del fichero no)
+C 0x8732 sin interrupciones: la BIOS se quita
+C 0x8733 las ranuras de ahora...
+C 0x8735 ...guardadas
+C 0x8736 la RAM en las paginas 0 y 1
+C 0x8739 se pone
+C 0x873B NBMUSC, donde lo deja el BLOAD
+C 0x873E a 0x0000
+C 0x8741 0x1100 bytes
+C 0x8744 se copia
+C 0x8746 y vuelta
+L 0x8748 copia_movdec  USR de la linea 110: MOVDEC, de 0x8800 a 0x1200 (0x4CBB bytes)
+C 0x8748 sin interrupciones
+C 0x8749 las ranuras de ahora...
+C 0x874B ...guardadas
+C 0x874C la RAM en las paginas 0 y 1
+C 0x874F se pone
+C 0x8751 MOVDEC, donde lo deja el BLOAD
+C 0x8754 a 0x1200
+C 0x8757 el fichero entero
+C 0x875A se copia
+L 0x875C vuelve_basic  Las ranuras de antes y vuelta al BASIC
+C 0x875C las de antes
+C 0x875D la BIOS y el BASIC otra vez
+C 0x875F interrupciones
+C 0x8760 vuelta al BASIC

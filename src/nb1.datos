@@ -1,0 +1,9 @@
+# Generado por tools/datos.py desde la estructura de los datos: no tocar a mano.
+D 0x9088 0xA888 carga_patrones  La pantalla de carga: los patrones (0x1800 bytes a la VRAM 0)
+F 0x9088 8
+D 0xA888 0xAB88 carga_nombres  Los nombres, seguidos (0x1800)
+D 0xAB88 0xB088 carga_sprites  Lo que va a 0x1B00-0x1FFF: los atributos de sprite y relleno
+D 0xB088 0xC888 carga_colores  Los colores (0x2000)
+F 0xB088 8
+D 0xC888 0xCF6C relleno  Lo que habia en la memoria del MSX donde se grabo: 00 00 FF FF
+D 0xCF79 0xD4E5 voz  La voz: 1 bit por muestra, del bit 7 al 0 (0xC52C); el fichero acaba antes que lo que dice NB2 (0x5A0 bytes desde 0xCF7A)

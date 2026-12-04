@@ -1,0 +1,38 @@
+B 0xF97F ===== NB4: TODO A SU SITIO (DEFUSR=&HF97F) =====
+L 0xF97F coloca  Con la RAM en las paginas 0 y 1, sube cada fichero a donde se ejecuta, borra lo que sobra y salta al juego
+C 0xF97F sin interrupciones: la BIOS se quita
+C 0xF980 la pila por encima de todo lo que se mueve
+C 0xF983 las ranuras de ahora...
+C 0xF985 ...guardadas
+C 0xF986 la ranura con RAM en las paginas 0 y 1 (la busco NB3)
+C 0xF989 se pone: ahora todo es RAM
+C 0xF98B STINPR, donde lo dejo el BLOAD con &H3800 (0xC000)...
+C 0xF98E ...a 0xDC00
+C 0xF991 0x14FF bytes: los dos ultimos del fichero no (el POKE de la linea 140 escribe aqui el 0xFF que ya hay)
+C 0xF994 se copia hacia arriba
+C 0xF996 MPDBPP, desde su ultimo byte (0xB985)...
+C 0xF999 ...a 0xDA10, de arriba abajo porque se solapa
+C 0xF99C 0x3185 bytes: el primero del fichero (0x8800) no
+C 0xF99F se copia
+C 0xF9A1 MOVDEC, desde su ultimo byte en 0x1200 + 0x4CBA...
+C 0xF9A4 ...a 0xA88A
+C 0xF9A7 0x4CBA bytes: su primer byte tampoco llega
+C 0xF9AA se copia
+C 0xF9AC la musica, de 0x0000...
+C 0xF9AF ...a 0x2000
+C 0xF9B2 0x1100 bytes
+C 0xF9B5 se copia
+C 0xF9B7 y 0x0000-0x1FFF...
+C 0xF9BA ...0x2000 bytes...
+C 0xF9BD ...a cero
+C 0xF9C0 el primero
+C 0xF9C2 y los demas detras
+C 0xF9C4 y 0x3100-0x5BCF...
+C 0xF9C7 ...(entre la musica y MOVDEC)...
+C 0xF9CA ...0x2AD0 bytes...
+C 0xF9CD ...a cero
+C 0xF9CF se borra
+C 0xF9D1 las ranuras de antes: la BIOS y el BASIC
+C 0xF9D2 se ponen
+C 0xF9D4 interrupciones
+C 0xF9D5 al juego (STINPR)

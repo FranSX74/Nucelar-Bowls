@@ -1,0 +1,3 @@
+0x8700   # BLOAD"cas:",R
+0x8732   # DEFUSR=&H8732 (linea 90 del BASIC)
+0x8748   # DEFUSR=&H8748 (linea 110)

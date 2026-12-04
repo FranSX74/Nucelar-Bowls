@@ -1,0 +1,26 @@
+B 0xC52C ===== LA VOZ (BLOAD"cas:",R) =====
+L 0xC52C voz  Dice la voz: 0x5A0 bytes desde 0xCF7A, un bit por muestra, por el bit del clic del PPI (CHGSND)
+C 0xC52C sin interrupciones: el tiempo entre muestras lo da el bucle
+C 0xC52D la voz, dentro de NB1
+C 0xC530 0x5A0 bytes (el fichero NB1 acaba 0x36 antes)
+L 0xC533 voz_byte  Un byte: sus 8 bits, del 7 al 0
+C 0xC533 8 bits
+C 0xC535 el byte
+L 0xC536 voz_bit  Un bit: espera y lo pone en el altavoz
+C 0xC536 B del otro juego de registros: la espera
+C 0xC537 30 vueltas de djnz
+L 0xC539 espera  La espera entre muestras (30 x 13 ciclos)
+C 0xC539 30 x 13 - 5 ciclos
+C 0xC53B los registros de la voz otra vez
+C 0xC53C A = 0
+C 0xC53D el bit de arriba de E...
+C 0xC53F ...a A (0 o 1)
+C 0xC540 CHGSND: el bit del clic del teclado
+C 0xC543 el bit siguiente
+C 0xC547 el byte siguiente
+C 0xC548 cuenta de bytes
+C 0xC54B hasta los 0x5A0
+C 0xC54E interrupciones otra vez
+C 0xC54F vuelta al BASIC (linea 70)
+# --- AUTO (tools/anota.py): se rehace entero ---
+C 0xC544 voz_bit: Un bit: espera y lo pone en el altavoz

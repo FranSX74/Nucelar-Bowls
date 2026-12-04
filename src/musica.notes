@@ -1,0 +1,7 @@
+D 0x2000 0x2954 canal_A  La musica del canal A del PSG: 596 pasos de 4 bytes (periodo bajo, alto, volumen, cuadros), 4919 cuadros en total; el volumen 0xFF acaba (0xDD78)
+F 0x2000 4
+D 0x2954 0x2A00 relleno_a  Ceros hasta el canal B (0x2A00)
+D 0x2A00 0x30B8 canal_B  La musica del canal B del PSG: 429 pasos de 4 bytes (periodo bajo, alto, volumen, cuadros), 4919 cuadros en total; el volumen 0xFF acaba (0xDD78)
+F 0x2A00 4
+D 0x30B8 0x3101 relleno_b  Ceros y dos 0xFF hasta el final del fichero (el ultimo byte no lo copia 0x8732)
+# --- AUTO (tools/anota.py): se rehace entero ---

@@ -1,0 +1,51 @@
+# Generado por tools/datos.py desde la estructura de los datos: no tocar a mano.
+D 0xDC00 0xDD00 rotulo_star_bowls  El rotulo STAR BOWLS del final (0xEF39): cabecera de 8x13 caracteres, datos desde 0xDC02 (0xEF39 lo pinta con A = 3 en 0xEA40)
+D 0xDD9A 0xDDA0 vars_musica  La musica: puntero de cada canal y cuadros que le quedan a cada nota
+D 0xDDA0 0xE32B libre_dda0  Ceros (y unos restos de 00 00 FF FF)
+D 0xE32B 0xE370 vars_iniciales  Las variables de una partida nueva, que 0xC200 copia a 0xE93B: vidas, tiempo, sala de salida, ascensor, vagoneta, balas, inventario y los 16 objetos (sala, Y, X)
+F 0xE32B 8
+D 0xE370 0xE3A0 ficha_bowls  Las fichas de Bowls: la de partida nueva (0xE370), la de vuelta tras morir (0xE380) y la de la entrada en la sala (0xE390)
+F 0xE370 8
+D 0xE3A0 0xE448 objetos  Las fichas de los objetos de la sala, 16 bytes cada una; 0xFF acaba
+F 0xE3A0 8
+D 0xE448 0xE500 vecinos  Las salas vecinas de cada sala (4 bytes: izquierda, derecha, arriba, abajo), de la 0 a la 45 (0xCBD1)
+F 0xE448 4
+D 0xE500 0xE800 lista_dibujo  La lista de lo que hay que dibujar en el cuadro (0xE900 apunta al final)
+D 0xE800 0xE900 inversion  Cada byte con sus bits al reves: los sprites mirando a la izquierda
+F 0xE800 16
+D 0xE900 0xE980 vars  Variables del juego
+F 0xE900 16
+D 0xE9BC 0xE9BD ranura_ram  La ranura de la RAM (0xE9AD); entre el arranque y el bucle, la otra
+D 0xEAB9 0xEABA cuenta_filas  Contador de 0xEA40
+D 0xEC68 0xEC75 sin_llamar_ec68  Una rutina que nadie llama: 8 bytes de HL a la VRAM en DE (como la de 0xC835)
+D 0xEC75 0xEC80 sobra_ec75  Restos
+D 0xED7B 0xED7C cuenta_ed7b  Contador de 0xEC26
+D 0xED7C 0xED9E flecha  La flecha del menu: 3 filas de 2 caracteres (0xEBBB)
+D 0xED9E 0xEDA0 blancos  Dos espacios para borrar la otra flecha
+D 0xED0A 0xED1C texto_ED0A  Texto (menu): 'PROGRAMADO'
+D 0xED1C 0xED1F texto_ED1C  Texto (menu): 'POR'
+D 0xED1F 0xED2B texto_ED1F  Texto (menu): 'MANUEL ARANA'
+D 0xED2B 0xED38 texto_ED2B  Texto (menu): 'AMADEO CAMPOS'
+D 0xED38 0xED45 texto_ED38  Texto (menu): 'MARIO DE LUIS'
+D 0xED45 0xED54 texto_ED45  Texto (menu): '@ DIABOLIC 1986'
+D 0xED54 0xED5F texto_ED54  Texto (menu): 'VERSION MSX'
+D 0xED5F 0xED6E texto_ED5F  Texto (menu): 'GERMAN SALVADOR'
+D 0xED6E 0xED7B texto_ED6E  Texto (menu): 'FRANCISCO PAZ'
+D 0xEE08 0xEE26 texto_EE08  Texto (marcador): '$%$&$%$&$%$&$%$&$%$&$%$&$%$&$%'
+D 0xEE73 0xEE79 texto_EE73  Texto (marcador): 'TIEMPO'
+D 0xEF68 0xEF79 texto_EF68  Texto (fin): 'MALA SUERTE BOWLS'
+D 0xEF79 0xEF93 texto_EF79  Texto (fin): 'LA RADIACION ACABO CONTIGO'
+D 0xEF93 0xEFA7 texto_EF93  Texto (fin): 'EL RETO SIGUE EN PIE'
+D 0xEFA7 0xEFB4 texto_EFA7  Texto (fin): 'NUCLEAR BOWLS'
+D 0xEFB4 0xEFD0 texto_EFB4  Texto (final): 'FELICIDADES HAS TERMINADO EL'
+D 0xEFD0 0xEFDD texto_EFD0  Texto (final): 'NUCLEAR BOWLS'
+D 0xEFDD 0xEFE9 texto_EFDD  Texto (final): 'LAS PROXIMAS'
+D 0xEFE9 0xEFFB texto_EFE9  Texto (final): 'AVENTURAS DE BOWLS'
+D 0xEFFB 0xF00C texto_EFFB  Texto (final): 'CONTINUARAN EN EL'
+D 0xF00C 0xF022 texto_F00C  Texto (final): 'STAR BOWLS @ COPYRIGHT'
+D 0xF022 0xF038 texto_F022  Texto (final): 'DIABOLIC SOFTWARE 1987'
+D 0xF038 0xF055 texto_F038  Texto (final): 'TODOS LOS DERECHOS RESERVADOS'
+D 0xEF51 0xEF68 sin_llamar_ef51  Una rutina que nadie llama: el color de la pantalla (la misma que 0xE9E9)
+D 0xF055 0xF05B sobra_f055  Restos del texto
+D 0xF086 0xF087 musica_encendida  1 mientras suena la musica del menu (0xF05B)
+D 0xF087 0xF101 sobra_f087  Restos y ceros (los dos ultimos bytes del fichero no llegan: 0xF98F)

@@ -1,0 +1,142 @@
+{
+ "version": [
+  1,
+  21
+ ],
+ "blocks": [
+  {
+   "id": 53,
+   "head": "5453582e5249505045522020202020200d0000006d616b655453582076302e3862",
+   "info": "META TSX.RIPPER = makeTSX v0.8b"
+  },
+  {
+   "id": 53,
+   "head": "5453582e4c4f414420202020202020200900000052554e224341533a22",
+   "info": "META TSX.LOAD = RUN\"CAS:\""
+  },
+  {
+   "id": 53,
+   "head": "544f5345432e4e414d45202020202020410000004e75636c65617220426f776c732028313938362928446961626f6c6963202d205a69677572617429284553295b215d5b52554e274341532d275d5b76302e38625d",
+   "info": "META TOSEC.NAME = Nuclear Bowls (1986)(Diabolic - Zigurat)(ES)[!][RUN'CAS-'][v0.8b]"
+  },
+  {
+   "id": 50,
+   "head": "3c0009000d4e75636c65617220426f776c7301075a6967757261740208446961626f6c696303043139383604026573050467616d6506012d07012d08012d",
+   "info": "ARCHIVE 0x00=Nuclear Bowls | 0x01=Zigurat | 0x02=Diabolic | 0x03=1986 | 0x04=es | 0x05=game | 0x06=- | 0x07=- | 0x08=-"
+  },
+  {
+   "id": 75,
+   "head": "8105d902ff77b205d9022454",
+   "info": "KCS  pause=1409ms pilot=30719x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block04.raw"
+  },
+  {
+   "id": 75,
+   "head": "aa04d902fe1db205d9022454",
+   "info": "KCS  pause=1194ms pilot=7678x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block05.raw"
+  },
+  {
+   "id": 75,
+   "head": "600fd902ff1db205d9022454",
+   "info": "KCS  pause=3936ms pilot=7679x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block06.raw"
+  },
+  {
+   "id": 75,
+   "head": "5e04d902fe77b205d9022454",
+   "info": "KCS  pause=1118ms pilot=30718x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block07.raw"
+  },
+  {
+   "id": 75,
+   "head": "2105d902fe1db205d9022454",
+   "info": "KCS  pause=1313ms pilot=7678x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block08.raw"
+  },
+  {
+   "id": 75,
+   "head": "5f04d902ff77b205d9022454",
+   "info": "KCS  pause=1119ms pilot=30719x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block09.raw"
+  },
+  {
+   "id": 75,
+   "head": "a604d902ff1db205d9022454",
+   "info": "KCS  pause=1190ms pilot=7679x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block10.raw"
+  },
+  {
+   "id": 75,
+   "head": "5f04d902ff77b205d9022454",
+   "info": "KCS  pause=1119ms pilot=30719x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block11.raw"
+  },
+  {
+   "id": 75,
+   "head": "a80ad902ff1db205d9022454",
+   "info": "KCS  pause=2728ms pilot=7679x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block12.raw"
+  },
+  {
+   "id": 75,
+   "head": "5f04d902ff77b205d9022454",
+   "info": "KCS  pause=1119ms pilot=30719x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block13.raw"
+  },
+  {
+   "id": 75,
+   "head": "4422d902ff1db205d9022454",
+   "info": "KCS  pause=8772ms pilot=7679x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block14.raw"
+  },
+  {
+   "id": 75,
+   "head": "5e04d902ff77b205d9022454",
+   "info": "KCS  pause=1118ms pilot=30719x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block15.raw"
+  },
+  {
+   "id": 75,
+   "head": "af17d902ff1db205d9022454",
+   "info": "KCS  pause=6063ms pilot=7679x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block16.raw"
+  },
+  {
+   "id": 75,
+   "head": "5f04d902ff77b205d9022454",
+   "info": "KCS  pause=1119ms pilot=30719x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block17.raw"
+  },
+  {
+   "id": 75,
+   "head": "1f0cd902ff1db205d9022454",
+   "info": "KCS  pause=3103ms pilot=7679x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block18.raw"
+  },
+  {
+   "id": 75,
+   "head": "6104d902ff77b205d9022454",
+   "info": "KCS  pause=1121ms pilot=30719x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block19.raw"
+  },
+  {
+   "id": 75,
+   "head": "fc04d902ff1db205d9022454",
+   "info": "KCS  pause=1276ms pilot=7679x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block20.raw"
+  },
+  {
+   "id": 75,
+   "head": "6204d902ff77b205d9022454",
+   "info": "KCS  pause=1122ms pilot=30719x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block21.raw"
+  },
+  {
+   "id": 75,
+   "head": "0000d902ff1db205d9022454",
+   "info": "KCS  pause=0ms pilot=7679x729T bit0=1458T bit1=729T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb",
+   "data": "block22.raw"
+  }
+ ]
+}

@@ -1,0 +1,2147 @@
+# Notas a mano de MPDBPP (el juego). Formato: L dir nombre descripcion / C dir comentario / B dir rotulo.
+B 0xC200 ===== PARTIDA NUEVA Y BUCLE DEL JUEGO =====
+L 0xC200 partida_nueva  Entrada desde el menu (0xEE85): variables de partida nueva, combinacion al azar y el marcador
+C 0xC200 las variables de partida (vidas, reloj, salas, balas, inventario, objetos) desde 0xE32B
+C 0xC203 a 0xE93B
+C 0xC206 0x45 bytes
+C 0xC20B el dibujo del reactor, sin las piezas (0xD725)
+C 0xC20E R: la combinacion de los interruptores del final sale al azar
+C 0xC213 la ficha de vuelta de Bowls = la de partida nueva
+C 0xC21E las tres figuras fijas del marcador: el dibujo 0x8C en la columna 0x10...
+C 0xC225 ...el 0x8D en la 0x30...
+C 0xC22C ...y el 0x8E en la 0x40
+L 0xC233 empieza_vida  Al empezar y tras cada muerte: la sala de vuelta, con Bowls donde se le dejo
+C 0xC233 el bufer de la pantalla a cero y el marco de arriba
+C 0xC236 la ficha de Bowls (el primer objeto) desde la de vuelta
+C 0xC241 la sala de vuelta pasa a ser la actual
+C 0xC247 sin acarreo: con los objetos de la sala
+C 0xC248 monta la sala en el bufer
+C 0xC24B y la vuelca entera a la VRAM
+C 0xC24E las vidas en el marcador: la cifra (0x30 + vidas)...
+C 0xC253 ...en la VRAM 0x0028
+L 0xC25B bucle  Un cuadro del juego: los objetos se mueven, se borran del bufer, se pintan, se vuelcan y el reloj
+C 0xC25B la pila de nuevo arriba: algunas rutinas salen del bucle sin volver (cambio de sala, muerte)
+C 0xC25E la lista de dibujo del cuadro empieza vacia
+C 0xC264 cada objeto, su manejador (tabla 0xCF7E)
+C 0xC267 el fondo que tapaba cada objeto se repone en el bufer
+C 0xC26C los trozos del bufer que han cambiado, a la VRAM
+C 0xC271 los objetos se pintan en el bufer en su sitio nuevo
+C 0xC274 si Bowls sale por un borde, la sala vecina
+C 0xC277 el reloj, STOP y CTRL+STOP
+C 0xC27A el sonido del altavoz
+L 0xC27F reloj  El reloj del marcador: baja un minuto cada 4 x 0xE941 cuadros; a 0:00 se acaba la partida
+C 0xC27F cuadros que le quedan al paso
+C 0xC285 la cuenta de 4
+C 0xC289 otra vez 4
+C 0xC28B las unidades de minuto
+C 0xC28E por debajo de '0'?
+C 0xC292 pasa a '9' y baja la decena
+C 0xC297 por debajo de '0'?
+C 0xC29B pasa a '5' (minutos de 0 a 59) y baja la hora
+C 0xC2A1 la hora por debajo de '0': se acabo el tiempo
+C 0xC2A3 fin de la partida
+L 0xC2A6 pinta_reloj  El reloj en el marcador: 4 letras en la VRAM 0x0170
+L 0xC2B2 teclas_stop  STOP para el juego hasta que se pulse una tecla; CTRL+STOP acaba la partida
+C 0xC2B2 fila 7 del teclado
+C 0xC2B7 bit 4: STOP
+C 0xC2BB vacia el bufer del teclado...
+C 0xC2BE ...y espera una tecla (CHGET)
+C 0xC2C1 y otra vez vacio
+C 0xC2C4 BREAKX: CTRL+STOP
+C 0xC2C7 acaba la partida
+B 0xC2CB ===== LOS SPRITES DE LOS OBJETOS =====
+L 0xC2CB sprite_16  Prepara el dibujo de 16 pixeles (2 bytes por fila) del objeto IX: su cuadro en HL, su sitio en la lista
+C 0xC2CB 2 bytes por fila
+L 0xC2CF sprite_24  Lo mismo para 24 pixeles (3 bytes por fila)
+C 0xC2D1 B = bytes por fila
+C 0xC2D2 el alto en caracteres...
+C 0xC2D5 ...por 8 = filas
+C 0xC2DB filas x bytes por fila = bytes de un cuadro
+C 0xC2DE el cuadro + 1: la direccion base apunta un cuadro antes del primero
+C 0xC2E5 HL = base + tamano x (cuadro + 1)
+C 0xC2E9 C = las banderas (bit 0: mira a la izquierda)
+C 0xC2EE donde va este dibujo en la lista del cuadro
+C 0xC2F1 apuntado en la ficha: ahi se guarda tambien lo que tapa
+C 0xC2FA X que no cae en un caracter justo...
+C 0xC301 ...ocupa un byte mas
+C 0xC302 el ancho en bytes que ocupa en el bufer
+C 0xC305 la ficha se guarda: IX pasa a ser el dibujo
+C 0xC30B X justa: se copia sin desplazar
+C 0xC30C la X dentro del byte (1-7): de 1 a 4 se desplaza a la derecha...
+C 0xC310 ...y de 5 a 7 a la izquierda (8 - X)
+C 0xC313 8 bytes de instrucciones por paso de desplazamiento
+C 0xC316 el salto del jr de 0xC3A2: entra en la serie de desplazamientos donde toque
+C 0xC319 sin cero: hay que desplazar
+L 0xC31B dibuja_16  Copia el cuadro del objeto IX (16 pixeles) a la lista del cuadro, desplazado y volteado si hace falta
+C 0xC31E X justa: sin desplazar
+C 0xC321 mira a la derecha: los bytes tal cual
+C 0xC32D mira a la izquierda: los dos bytes al reves...
+C 0xC32F ...con la tabla 0xE800 que invierte los bits
+C 0xC337 desplaza los dos bytes con su tercero
+C 0xC33A tres bytes por fila a la lista
+C 0xC349 la fila siguiente del dibujo
+C 0xC34F el final de la lista
+C 0xC353 vuelve la ficha a IX
+L 0xC358 copia_16  Sin desplazar: dos bytes por fila, tal cual o volteados
+L 0xC37B copia_16_volteado  Sin desplazar y mirando a la izquierda: cada byte invertido y los dos cambiados de sitio
+L 0xC39E desplaza  Desplaza C, D (y L) con E de relleno: el jr de 0xC3A2 salta al numero de pasos que toque
+C 0xC3A2 jr reescrito por 0xC316: aqui no hay salto fijo
+L 0xC3A4 a_derecha  4 pasos a la derecha de 1 bit (se entra en el que toque)
+L 0xC3CC a_izquierda  3 pasos a la izquierda de 1 bit, y los bytes recolocados
+C 0xC3E4 los bytes en el orden de los de la derecha
+L 0xC3EA repone_fondos  Cada objeto pintado devuelve al bufer el fondo que tapaba
+C 0xC3F1 0xFF: fin de la lista
+C 0xC3F4 0xFE: ficha libre
+C 0xC3F8 sin sitio en el bufer: no se pinto
+C 0xC3FF la ficha siguiente
+L 0xC406 repone_fondo  El fondo que guardo el objeto IX vuelve al bufer
+C 0xC406 0xB1 = or c: mezcla
+C 0xC408 en el bucle de copia (0xC426)
+C 0xC411 objeto sin fondo guardado (bit 7): ya esta
+C 0xC416 0x79 = ld a,c: copia
+C 0xC41C donde esta el objeto en el bufer
+L 0xC421 copia_bloque  Intercambia B bytes por fila, C filas, entre el bufer (filas de 32 bytes) y la lista
+C 0xC423 lo del bufer...
+C 0xC424 ...por lo de la lista...
+C 0xC426 or c / ld a,c: segun 0xC406 y 0xC416
+C 0xC42E la fila siguiente del bufer: 32 bytes mas
+L 0xC437 sitio_objeto  DE = el objeto en el bufer de la zona de juego (0x4280 + X/8 + Y/8 x 32), HL su lista, B, C su tamano
+C 0xC437 la X y la Y como palabra...
+C 0xC43D ...entre 8: el byte
+C 0xC449 0x4280: la zona de juego dentro del bufer
+C 0xC44E y lo guardado en la lista
+C 0xC454 alto en caracteres x 8 = filas
+L 0xC478 ficha_libre  Busca una ficha libre (0xFE) o la del final de la lista, y la deja a cero
+C 0xC47F la siguiente (la primera es Bowls)
+C 0xC486 un tipo normal: sigue
+C 0xC488 0xFE: libre
+C 0xC48A 0xFF: la de despues pasa a ser el final
+C 0xC48E los 16 bytes a cero
+L 0xC499 monta_sala  Dibuja la sala 0xE911 en el bufer (con acarreo, sin objetos) y los objetos del juego que hay en ella
+C 0xC49C las fichas de la sala, sin sitio en el bufer
+C 0xC4A3 los 16 objetos del juego (0xE950): sala, Y, X
+C 0xC4AB esta en esta sala?
+C 0xC4AC se dibuja (0xC509)
+C 0xC4B4 B = la sala
+C 0xC4B6 con acarreo: no se crean objetos
+C 0xC4B7 la primera ficha: Bowls
+C 0xC4BF Bowls en la vagoneta (tipo 0x00 es Bowls; otro tipo, ya montado)
+C 0xC4C1 la vagoneta esta en esta sala?
+L 0xC4C8 pon_vagoneta  La vagoneta en la sala: dos fichas de tipo 27 (delante y detras)
+C 0xC4CB tipo 27
+C 0xC4CF Y = 0x70
+C 0xC4D3 su X guardada
+C 0xC4D9 4 caracteres de alto
+C 0xC4DD mirando a la izquierda?
+C 0xC4E8 sin fondo guardado
+C 0xC4EC la segunda ficha, copia de la primera
+C 0xC4F7 y la lista se acaba detras
+C 0xC4FB con Bowls montado...
+C 0xC500 ...el cuadro 1
+L 0xC509 dibuja_objeto  El objeto del juego que esta en esta sala: su dibujo (0x8C - numero) en su sitio
+C 0xC50C su Y y su X
+C 0xC510 el dibujo 0x8C menos lo que falta del bucle: 0x7C + numero de objeto
+B 0xC51A ===== LAS SALAS =====
+L 0xC51A dibuja_sala  Recorre la sala A de la lista de 0xA88B: dibujos en el bufer y objetos a fichas (0xFF acaba)
+C 0xC51C la lista de rectangulos solidos empieza en 0x5B80 (baja)
+C 0xC522 la lista de salas
+C 0xC527 con acarreo no se tocan las fichas
+C 0xC529 sin acarreo: la lista de fichas acaba detras de Bowls
+L 0xC52E salta_objeto  Con acarreo, los objetos de la sala se saltan (5 bytes)
+L 0xC535 busca_sala  Salta tantas salas (0xFF) como diga B
+L 0xC53A entrada_sala  Cada entrada de la sala: 0xFF acaba, >= 0xE0 es un objeto y lo demas un dibujo
+C 0xC53C 0xFF: fin de la sala
+C 0xC540 por debajo de 0xE0: un dibujo
+C 0xC544 un objeto, pero con acarreo se salta
+C 0xC548 el tipo
+C 0xC54C una ficha libre
+C 0xC550 el tipo en la ficha
+C 0xC553 su alto (tabla 0xC45F)
+C 0xC55E segundo byte: la Y (multiplo de 8)...
+C 0xC566 ...y el dy en los 3 bits bajos (con signo)
+C 0xC56C tercer byte: la X...
+C 0xC574 ...y el dx
+C 0xC57A dx negativo: mira a la izquierda
+C 0xC580 cuarto byte: el contador (6 bits)...
+C 0xC58B ...y el color en los dos de arriba
+C 0xC593 quinto byte: bit 7, otro bit de color...
+C 0xC59C ...y el segundo contador
+C 0xC5A8 la entrada siguiente
+L 0xC5AA entrada_dibujo  Un dibujo de la sala: numero, X y cuenta, Y y banderas (y a veces un cuarto byte con la cuenta)
+C 0xC5AB segundo byte: la X (5 bits)...
+C 0xC5B0 ...y 3 bits de la cuenta
+C 0xC5B7 tercer byte, bit 5: el cuarto bit de la cuenta
+C 0xC5BE cuantas veces se pinta
+C 0xC5BF tercer byte: la Y (5 bits); bit 7, en vertical; bit 6, volteado
+C 0xC5C4 IYH = 0: sin voltear
+C 0xC5C9 una sola vez y el bit 7: hay un cuarto byte
+C 0xC5D0 que da el volteado...
+C 0xC5D3 ...y la cuenta (bits 3-5)
+C 0xC5DD lo solido del dibujo, a la lista de rectangulos
+C 0xC5E5 pinta el dibujo
+C 0xC5EA y avanza X o Y para el siguiente
+L 0xC5F9 solido_de  Lo mismo con el byte de HL
+L 0xC5FA solido  Si el dibujo A es solido (bit 6), apunta su rectangulo en la lista que baja desde 0x5B80
+C 0xC5FD la tabla de dibujos
+C 0xC607 la direccion del dibujo
+C 0xC60D compuesto: cada parte
+C 0xC611 su ancho y su alto
+C 0xC61B bit 6: solido
+C 0xC624 el tamano por las veces que se repite
+C 0xC630 la pila se usa para escribir la lista: sin interrupciones
+C 0xC639 el rectangulo: Y, alto...
+C 0xC63A ...X, ancho
+C 0xC63B el nuevo final de la lista
+C 0xC643 la pila de verdad otra vez
+L 0xC648 solido_compuesto  Las partes de un dibujo compuesto, cada una con su desplazamiento
+L 0xC66A avanza  El paso de la repeticion: C (5 bits) filas, o columnas con el bit 7
+L 0xC677 suma_2a  HL = HL + 2A (indice en una tabla de palabras)
+L 0xC67B suma_a  HL = HL + A
+L 0xC680 pinta_dibujo  Pinta el dibujo A de la tabla 0x7338 en el bufer, en la columna D, fila E (IYH bit 7: volteado)
+C 0xC68B bit 7 del segundo byte: compuesto
+C 0xC692 0x4280 + fila y columna: ver 0xC6D0
+C 0xC697 ancho en caracteres...
+C 0xC699 ...y alto
+C 0xC69F 0x4A = ld c,d: copia derecha
+C 0xC6A3 volteado: se empieza por el otro lado...
+C 0xC6AA ...0x42 = ld b,d: copia al reves
+C 0xC6AC el sentido en los cuatro bucles de copia
+C 0xC6BA alto x 8 = filas
+C 0xC6C0 el dibujo, al bufer de patrones (0x4000)
+C 0xC6D0 la direccion del color: fila/8 x 256 + columna...
+C 0xC6DC ...en el bufer de colores, que empieza en 0x4000 por la otra mitad
+C 0xC6E1 el primer byte de color: con el bit 7, un solo color para todo
+C 0xC6E7 sin el bit 7
+C 0xC6ED color 0: transparente
+C 0xC6EF el color de tinta de abajo pasa al fondo
+L 0xC6F8 rellena  Rellena B bytes por fila, C filas, con A (las filas de 32 bytes)
+L 0xC708 pinta_compuesto  Un dibujo compuesto: el primero y luego cada parte con su desplazamiento hasta el bit 6
+C 0xC71C bit 6: la ultima parte
+L 0xC723 copia_colores  Los colores, al derecho (0xC7DA) o volteados (bit 6)
+L 0xC740 desplazamiento  Suma a E y D el desplazamiento del byte de HL: 3 bits bajos y 3 altos, con signo
+L 0xC750 signo3  Los 3 bits bajos de A como numero con signo (-4 a 3)
+L 0xC758 sitio_bufer  HL = el objeto IX en el bufer (0x4000 + X/8 + Y x 4), B su ancho y C su alto
+C 0xC774 el ancho...
+C 0xC777 ...y el alto
+C 0xC77A Y que no cae en un caracter justo: uno mas
+L 0xC782 pinta_objetos  Recorre las fichas de atras adelante y pinta las que tienen sitio en el bufer
+C 0xC782 0x1C50 + IX - 0xE3A0 da acarreo al pasar de la primera ficha
+C 0xC790 libre: se salta
+L 0xC79D copia_dibujo  Copia el dibujo al bufer, al derecho (0xC7DA) o volteado con la tabla 0xE800
+L 0xC7C9 pinta_objeto  El objeto IX en el bufer: guarda el fondo y pinta su dibujo
+L 0xC7DA copia  B bytes por fila, C filas, de DE al bufer (filas de 32 bytes)
+L 0xC7ED color_doble  Un color de dos nibbles con las tablas 0xC825/0xC82D (el bit 6 elige cual)
+L 0xC81D tabla_c  E = el byte A de la tabla HL
+L 0xC835 vram_8  8 bytes de A a la VRAM desde HL (WRTVRM)
+L 0xC840 vuelca  El bufer entero a la VRAM: los colores de la zona de juego (pasando por la RAM de la pagina 0) y los patrones
+C 0xC840 la ranura de la RAM en las paginas 0 y 1...
+C 0xC847 ...durante el volcado
+C 0xC84A y la de antes guardada para volver
+C 0xC84D 0x280 bytes de color del bufer...
+C 0xC857 ...cada uno ocho veces (las 8 filas del caracter)...
+C 0xC85D ...en 0x0000, la RAM de la pagina 0
+C 0xC868 de ahi a la VRAM de colores 0x2400
+C 0xC874 la ranura de antes
+C 0xC881 y los patrones de la zona de juego: 0x14 columnas desde 0x4280
+L 0xC891 borra_bufer  El bufer a cero, con su primera franja (0x280 bytes) a 0x46: el marco de arriba
+B 0xC8A7 ===== BOWLS =====
+L 0xC8A7 entra_sala  Si Bowls acaba de entrar en la sala, su ficha se guarda como la de vuelta
+C 0xC8AA bit 6 (entra), sin el 1 ni el 2
+L 0xC8B3 guarda_vuelta  La ficha de entrada (0xE390) pasa a ser la de vuelta tras morir, y la sala tambien
+L 0xC8C5 bowls  El tipo 0, cada cuadro: muerte, salto, andar, disparo, coger y dejar objetos
+C 0xC8CC bit 1: tocado, se muere
+C 0xC8D3 el sonido de la muerte: R al azar
+C 0xC8DB saltando: sigue el salto
+C 0xC8E6 en el suelo: su dibujo
+L 0xC8EC muere  La muerte: se va borrando por filas (0xE800 como mascara) y luego el dibujo de la caida
+C 0xC8F0 un bit mas en la cuenta cada cuadro
+C 0xC8F4 hasta 0x7F
+C 0xC920 ya en 0x7F: cuadro 6 de la caida
+L 0xC92C caida  Los cuadros 6-8, cada 4 cuadros; al acabar, una vida menos
+C 0xC94F una vida menos
+C 0xC953 quedan: otra vida
+C 0xC956 sin vidas: fin
+L 0xC959 enmascara  Dos bytes del bufer con las mascaras C y D
+L 0xC962 manda  El jugador manda: saltando se sigue; en el suelo, la palanca o el teclado
+C 0xC962 bit 3: ha chocado al saltar?
+C 0xC96A bit 5: ya rebotado
+C 0xC974 rebota hacia el otro lado
+C 0xC985 la palanca (0xCAE2)
+C 0xC98A derecha: mira a la derecha y dx = 3
+C 0xC994 izquierda: mira a la izquierda y dx = -3
+C 0xC99E el dx
+C 0xC9A1 abajo: suelta un objeto
+C 0xC9A4 arriba: salta, dy = -8
+C 0xC9B0 sin moverse no hay pasos
+C 0xC9B5 un sonido cada 4 pixeles
+C 0xC9C3 el cuadro siguiente de andar (0-5)
+L 0xC9CF mueve_bowls  Choques con lo solido, nuevo sitio, y si sale por arriba la sala de arriba
+C 0xC9D1 los rectangulos solidos de la sala (0xCB04)
+C 0xC9D4 X + dx
+C 0xC9DD Y + dy
+C 0xC9E6 sube y pasa por arriba (acarreo): sala de arriba
+C 0xC9F0 Y en la sala nueva: 0x70
+L 0xCA09 suelo  En el suelo: disparo, dibujo, coger; si no hay suelo debajo empieza a caer
+C 0xCA11 disparo
+C 0xCA14 el dibujo de Bowls
+C 0xCA17 se pinta
+C 0xCA1A coge lo que haya en el suelo
+C 0xCA1D en el aire: la gravedad
+C 0xCA23 dy + 1, hasta 8
+L 0xCA32 mira_suelo  Busca en la lista de rectangulos si hay suelo justo debajo de los pies
+C 0xCA3D la pila apunta a la lista de rectangulos
+C 0xCA45 cada rectangulo: Y, alto
+C 0xCA49 0: fin de la lista, no hay suelo
+C 0xCA91 sin suelo: a caer
+L 0xCAE2 palanca  Lo que se pulsa: direccion de GTSTCK (con la tabla 0xCAFB) y bit 4 el disparo (GTTRIG)
+C 0xCAE2 0 teclado (cursores y espacio), 1 mando
+L 0xCB04 choca  Recorta dx y dy del objeto IX con los rectangulos solidos de la sala
+C 0xCB0B X que no cae en un caracter justo: uno mas de ancho
+C 0xCB2E la lista de rectangulos, por la pila
+C 0xCB37 cada rectangulo: fila y alto
+C 0xCB3A 0: fin
+C 0xCB43 columna y ancho
+C 0xCB4B dy 0: choque de lado
+C 0xCB51 subiendo
+C 0xCB55 bajando: se queda encima
+C 0xCB66 aterriza: ya no cae
+C 0xCB70 subiendo: toca el techo
+C 0xCB7C de lado: se para en el borde del caracter
+L 0xCBB2 bordes  Si Bowls sale por la izquierda, la derecha o abajo, la sala vecina
+C 0xCBB5 sale por la izquierda: la vecina 0, entra con X = 0xEC
+C 0xCBBD por la derecha: la vecina 1, X = 4
+C 0xCBC6 por abajo: la vecina 3, Y = 0
+L 0xCBD1 cambia_sala  Pone B en la coordenada HL de Bowls y pasa a la sala vecina C (tabla 0xE448)
+C 0xCBD2 la sala actual x 4...
+C 0xCBDA ...en la tabla de vecinas
+C 0xCBDF la nueva sala
+C 0xCBE4 bufer a cero
+C 0xCBE8 la sala nueva con sus objetos
+C 0xCBED y a la VRAM
+C 0xCBF2 la puerta del ascensor
+C 0xCBF5 la ficha de entrada se guarda (0xE390)
+C 0xCC00 bit 6: recien entrado
+C 0xCC05 y en la de entrada no
+L 0xCC0B dibuja_24  Copia el cuadro del objeto IX (24 pixeles) a la lista del cuadro, desplazado y volteado si hace falta
+L 0xCC50 copia_24  Sin desplazar: tres bytes por fila
+L 0xCC78 copia_24_volteado  Sin desplazar y mirando a la izquierda: los tres bytes invertidos y al reves
+L 0xCC9E objetos  Llama al manejador de cada ficha (tabla 0xCF7E por el tipo)
+C 0xCCB6 call (hl)
+L 0xCCC0 toca_bowls  Si el objeto IX y Bowls se solapan pixel a pixel, Bowls queda tocado (bit 1)
+C 0xCCC4 la columna de Bowls...
+C 0xCCCD ...y la del objeto
+C 0xCCD8 el objeto a la derecha: cuanto se solapan
+C 0xCCE1 y en vertical
+C 0xCCF0 un bit en los dos: se tocan
+C 0xCD0B Bowls tocado
+L 0xCD10 toca_izquierda  El objeto a la izquierda de Bowls
+L 0xCD2B solape_vertical  Cuantas filas se solapan y donde empiezan en las dos listas
+L 0xCD82 coge  Si hay hueco en el inventario y un objeto del juego a los pies, lo coge
+C 0xCD82 los 3 huecos del inventario
+C 0xCD87 0xFF: hueco libre
+C 0xCD8E lleno: nada
+L 0xCD93 busca_objeto  El objeto de esta sala que esta a menos de 3 caracteres de Bowls
+C 0xCDA6 los 16 objetos
+C 0xCDD2 bit 4: acaba de soltar uno, no lo vuelve a coger
+C 0xCDD9 la sala 0xFF: lo lleva
+C 0xCDDB su numero al hueco
+C 0xCDDF la sala sin el objeto
+L 0xCDE5 inventario  Pinta los tres huecos del inventario en el marcador
+L 0xCE0B pinta_marcador  Pinta el dibujo 0x7C + A en el marcador (VRAM) en la columna E
+C 0xCE0F la tabla de dibujos a partir del 0x7C
+L 0xCE62 colores_marcador  Los colores de un dibujo del marcador, fila a fila
+L 0xCE79 color_liso  Un color para todo el dibujo del marcador
+L 0xCE8A rehace_sala  La sala otra vez, sin crear objetos (acarreo), y a la VRAM
+L 0xCE99 altavoz  El sonido: el bit 0 del puerto C del PPI (el clic del teclado) con dos semiperiodos, 20 veces
+C 0xCE9A los dos semiperiodos (0 = nada)
+C 0xCE9E se escriben en los ld de abajo
+C 0xCEA7 0x0E: el bit del clic (puerto 0xAB)
+C 0xCEB0 cambia el altavoz
+C 0xCEBF callado otra vez
+L 0xCEC7 suelta  Abajo: deja el primer objeto del inventario donde esta Bowls (si se puede) y corre los otros
+C 0xCECA acaba de soltar: nada
+C 0xCED3 inventario vacio
+C 0xCED7 se deja en la sala (0xCEFE)
+C 0xCEDB los huecos se corren
+L 0xCEEB caracter_objeto  D, E = la fila y la columna (en caracteres) del objeto IX
+L 0xCEFE deja  El objeto A en la sala, a los pies de Bowls, si debajo hay suelo; si no, se queda
+C 0xCF13 3 caracteres de alto?
+L 0xCF21 hay_suelo  Busca en la lista de rectangulos uno en esa columna: acarreo si lo hay
+L 0xCF4D apunta_objeto  El objeto: sala, Y y X en la tabla 0xE950, dibujado en el bufer y a la VRAM
+B 0xCFB8 ===== LOS ENEMIGOS =====
+L 0xCFB8 tipo_1  Su dibujo (0x5B88, 4 cuadros), patrulla y toca
+L 0xCFC1 tipo_2  Su dibujo (0x5CA8), patrulla y toca
+L 0xCFCA tipo_3  Su dibujo (0x5DC8, 5 cuadros), patrulla y toca
+L 0xCFD3 tipo_4  Su dibujo (0x5F30, cada 2 cuadros), patrulla y toca
+L 0xCFDC tipo_5  Su dibujo (0x6050), patrulla y toca
+L 0xCFE5 tipo_6  Su dibujo (0x6170, 2 cuadros), patrulla y toca
+L 0xCFEE tipo_8  Su dibujo (0x6300, 8 cuadros), patrulla y toca
+L 0xCFF7 tipo_10  Su dibujo (0x6540), patrulla y toca
+L 0xD000 tipo_12  Su dibujo (0x6738), patrulla y toca
+L 0xD009 tipo_13  El que se lleva el objeto 1: si Bowls lo lleva, se deja tocar sin matarle y desaparece
+C 0xD016 se mueve
+C 0xD019 lleva Bowls el objeto 1?
+C 0xD01E no: toca como todos
+C 0xD02B con el: se mira si se tocan, al reves
+C 0xD035 tocado: se deshace
+L 0xD03E lleva  NZ si Bowls no lleva el objeto A en el inventario
+L 0xD047 tipo_15  Su dibujo (0x6948), patrulla y toca
+L 0xD04F tipo_16  Su dibujo (0x6A08), patrulla y toca
+L 0xD057 tipo_18  Su dibujo (0x6C60, 6 cuadros), patrulla y toca
+L 0xD05F tipo_20  Su dibujo (0x6E10), patrulla y toca
+L 0xD067 tipo_7  Su dibujo de 16 pixeles (0x6208), patrulla y toca
+L 0xD070 tipo_11  Su dibujo de 16 pixeles (0x6678), patrulla y toca
+L 0xD078 tipo_14  Su dibujo de 16 pixeles (0x6888), patrulla y toca
+L 0xD080 tipo_17  Su dibujo (0x6AB0, 6 cuadros), patrulla y toca
+L 0xD088 tipo_9  Los tipos 9 y 19 no hacen nada
+L 0xD08A enemigo_24  Un enemigo de 24 pixeles: si le han dado se deshace; si no, se mueve, se dibuja y toca
+L 0xD096 deshace  Le han dado: se va borrando de arriba abajo con sonido, y la ficha queda libre
+C 0xD099 color 0x46
+C 0xD0A9 una fila mas cada cuadro
+C 0xD0B5 las filas borradas a cero
+C 0xD0BD el sonido sube con las filas
+C 0xD0C9 borrado entero: ficha libre
+L 0xD0CE mueve_16  Patrulla y dibujo de 16 pixeles
+L 0xD0D6 mueve_24  Patrulla y dibujo de 24 pixeles
+L 0xD0DC color_objeto  El color del objeto en la lista, una vez por caracter
+L 0xD0F2 enemigo_16  Un enemigo de 16 pixeles: como 0xD08A
+L 0xD103 patrulla  Cuenta atras en X (+9) y en Y (+0xF): al llegar a 0 se da la vuelta; anima y mueve
+C 0xD105 el contador de X
+C 0xD10A vuelve a empezar...
+C 0xD110 ...y el dx cambia de signo
+C 0xD118 y mira al otro lado
+C 0xD120 el de Y
+C 0xD12B dy cambia de signo
+C 0xD134 C = 1: anima cada cuadro; 2: uno si y otro no (bit 6)
+C 0xD143 el cuadro siguiente, de 0 a B-1
+C 0xD14E X + dx, Y + dy
+L 0xD162 tipo_21  Paso a otra sala sin borde: segun su contador, por arriba, abajo, izquierda o derecha
+C 0xD172 Bowls por encima de 8?
+C 0xD17B pasa a la sala vecina 0 con X = 0xE6
+L 0xD1C7 a_derecha_sala  Acarreo si Bowls esta a la derecha de 0xE8
+L 0xD1CE a_izquierda_sala  Acarreo si Bowls esta a la izquierda de 8
+L 0xD1D4 dispara  El disparo: con balas y sin otro en el aire, crea la ficha de la bala (tipo 24)
+C 0xD1D7 bit 4: disparo
+C 0xD1DA ya hay una bala en el aire
+C 0xD1DF quedan balas?
+C 0xD1E4 una menos
+C 0xD1E8 y se borra del marcador
+C 0xD1F9 el sonido del disparo
+C 0xD201 una ficha libre para la bala
+C 0xD20A dx = 6...
+C 0xD214 ...o -6 si mira a la izquierda
+C 0xD218 la X de Bowls...
+C 0xD21E ...y su Y + 16
+C 0xD226 tipo 24
+C 0xD232 la bala en el aire
+L 0xD237 tipo_24  La bala: avanza hasta chocar o salir; si toca a un enemigo, este se deshace
+C 0xD23D choques con lo solido
+C 0xD241 se ha parado: fin
+C 0xD24F fuera por los lados: fin
+C 0xD25F su dibujo
+C 0xD265 cada ficha detras de Bowls
+C 0xD274 el tipo 6 no se deshace
+C 0xD27B hasta el 0x14: los enemigos
+C 0xD27D se tocan?
+C 0xD286 tocado
+L 0xD294 fin_bala  La bala se acaba: ficha libre
+L 0xD298 sin_bala  Ya no hay bala en el aire
+L 0xD29E tipo_25  Interruptor: tocandolo, hace lo suyo (tabla 0xD317 por el contador)
+C 0xD2A6 el dibujo 0x33: el interruptor pulsado
+C 0xD2BE las luces segun 0xE948
+L 0xD2C7 luz  Cambia el color del piloto del interruptor (xor 6: rojo / verde)
+L 0xD2E2 mira_interruptor  Si Bowls toca el interruptor, lo que haga (bit 4 hasta que se suelte)
+L 0xD2EB toca_interruptor  Acarreo si Bowls no esta encima del interruptor; si esta, salta a su accion
+C 0xD30C la tabla de acciones
+L 0xD316 llama_hl  jp (hl): con call 0xD316 se llama a la direccion de HL
+L 0xD31D interruptor_2  Dibuja encima de la sala actual lo de la sala 46 (sin objetos) y se quita
+L 0xD337 interruptor_1  Con el objeto 3, abre o cierra la puerta (0xE949)
+L 0xD354 interruptor_0  Llama al ascensor (0xE948)
+L 0xD360 tipo_26  Puertas y cerraduras: segun su contador
+C 0xD366 0: hace falta el objeto 2...
+C 0xD370 ...si no, Bowls no pasa de X = 0x1C
+L 0xD381 puerta_1  1: la puerta que abre el objeto 5 (0xE94C)
+L 0xD3C4 puerta_ascensor  La puerta del ascensor: cerrada o abierta segun 0xE949 y el objeto 3
+L 0xD3EC municion  3: con el objeto 7, 5 balas
+L 0xD410 reactor  4: las dos piezas del reactor, el objeto 8 y luego el 6 (0xE94B)
+C 0xD41C pone la primera pieza en el dibujo
+C 0xD43B la segunda: con el objeto 6
+L 0xD429 quita_objeto  Quita del inventario el objeto A y corre los otros
+L 0xD44F tipo_22  Vuela acelerando y frenando en X y en Y; toca a Bowls
+L 0xD4A4 tipo_27  La vagoneta: Bowls se monta al tocarla y la lleva con la palanca; arriba se baja
+C 0xD4C0 parada: Bowls a su altura y cerca?
+C 0xD4DD Bowls desaparece: va montado
+L 0xD4ED pinta_vagoneta  Las dos mitades de la vagoneta, a 24 pixeles una de otra
+L 0xD514 conduce  Montado: derecha e izquierda la mueven; arriba, Bowls salta fuera
+C 0xD53C la X nueva
+C 0xD54B por la derecha: a la sala vecina
+C 0xD552 por la izquierda: a la otra
+C 0xD563 en la sala 39 no pasa de 0x58
+L 0xD573 baja  Arriba: Bowls sale de la vagoneta saltando
+L 0xD5AD guarda_vagoneta  La sala de la vagoneta y su sentido, en 0xE946
+L 0xD5BC tipo_23  El ascensor: la primera vez coloca el hueco del pozo; luego sube, baja y lleva a Bowls
+L 0xD5FD pozo  Pinta el pozo del ascensor en la VRAM
+L 0xD622 ascensor  Cada cuadro: mueve el ascensor (0xD681) y lo pinta si esta en esta sala
+L 0xD644 borra_cable  Borra el trozo de cable por donde ha pasado
+L 0xD65E siguiente_byte  El byte siguiente en el orden de la VRAM de SCREEN 2
+L 0xD681 mueve_ascensor  Sube o baja 2 pixeles; al pasar de 0xB6 o de 0 cambia de sala (5 arriba o abajo)
+L 0xD6AF para_ascensor  Para el ascensor (0xE948 xor 2)
+L 0xD6D6 lleva_bowls  Si Bowls esta encima del ascensor, sube o baja con el
+L 0xD720 reactor_lleno  El dibujo del reactor con la pieza (or (hl), 0xD736)
+L 0xD725 reactor_vacio  El dibujo del reactor sin la pieza (cpl / and (hl))
+C 0xD728 la instruccion de 0xD736 se reescribe
+C 0xD72B el dibujo en MOVDEC
+C 0xD72E la mascara
+C 0xD736 reescrita: cpl o nop/or
+L 0xD745 tipo_28  Los 8 interruptores del final: cada uno cambia un bit; todos encendidos, el final
+L 0xD77B interruptores  Bowls arriba (Y = 0x10) delante de un interruptor: cambia su bit de la combinacion
+C 0xD7A8 la combinacion nueva
+C 0xD7AE todos encendidos (0xFF)?
+C 0xD7B7 con las dos piezas del reactor...
+C 0xD7C4 ...el final bueno
+L 0xD7CD fin_partida  La partida se acaba: los dos dibujos del cartel, a la VRAM, y la pantalla de fin
+C 0xD7E6 CLRSPR: los sprites fuera
+C 0xD7E9 la pantalla de fin
+L 0xD7EC piloto  Un piloto de 2x2 caracteres con el color A y su contrario
+L 0xD7FA vuelca_arriba  El trozo de arriba del bufer (0x4040, 0x80 bytes de color) a la VRAM 0x2600
+B 0xD82F ===== EL VOLCADO DE LOS OBJETOS A LA VRAM =====
+L 0xD82F vuelca_objetos  Cada objeto que se ha movido: el rectangulo del bufer que ocupa (y el de antes) a la VRAM
+C 0xD82F con la RAM en la pagina 0: se usa como bufer de paso
+C 0xD838 la lista de los rectangulos de este cuadro
+L 0xD871 vuelca_objeto  El rectangulo del objeto IX, con un margen segun el tipo, del bufer a la VRAM
+C 0xD882 Bowls: 2 de margen
+C 0xD88A la vagoneta: 4 y 1
+C 0xD893 el tipo 22: 2
+C 0xD89C los demas: 1
+L 0xD8F8 margen_x  La X del rectangulo, sin salirse de la pantalla
+L 0xD92C margen_y  La Y del rectangulo, sin salirse de la zona de juego
+L 0xD960 a_vram  El rectangulo, de las filas del bufer al orden de SCREEN 2, y a la VRAM
+L 0xD9B9 suma_ancho  DE + ancho x 8
+L 0xD9C8 sitio_vram  DE = donde va en la VRAM
+L 0xD9D9 ficha_libre_volcado  Una ficha libre: el rectangulo del objeto que estaba ahi, para borrarlo
+# --- segunda pasada: lo que quedaba sin comentar (1)
+C 0xC209 copia
+C 0xC216 a la de vuelta (0xE380)
+C 0xC219 16 bytes
+C 0xC21C copia
+C 0xC220 el dibujo 0x7C + 0x10
+C 0xC227 el 0x7C + 0x11
+C 0xC22E el 0x7C + 0x12
+C 0xC239 a la primera ficha
+C 0xC23C 16 bytes
+C 0xC23F copia
+C 0xC251 la cifra
+C 0xC256 una letra
+C 0xC258 a la VRAM (0xEC42)
+C 0xC26A la ficha de la vuelta anterior...
+C 0xC26F ...se conserva
+C 0xC27D el cuadro siguiente
+C 0xC282 un cuadro menos
+C 0xC283 aun no
+C 0xC286 una de 4 menos
+C 0xC287 aun no
+C 0xC28C la unidad de minuto baja
+C 0xC28D y se mira
+C 0xC290 sigue en '0'-'9': a pintar
+C 0xC294 la decena
+C 0xC295 baja
+C 0xC296 y se mira
+C 0xC299 sigue en '0'-'5'
+C 0xC29D se salta el ':'
+C 0xC29E la hora
+C 0xC29F baja
+C 0xC2A0 y se mira
+C 0xC2AA 4 letras
+C 0xC2AC en la VRAM 0x0170
+C 0xC2AF se escriben (0xEC3F)
+C 0xC2B4 SNSMAT
+C 0xC2B9 no pulsado
+C 0xC2CA sigue el juego
+C 0xC2CD sigue
+C 0xC2CF 3 bytes por fila
+C 0xC2D6 x 4
+C 0xC2D7 x 8
+C 0xC2D8 se guarda: filas
+C 0xC2D9 C = filas
+C 0xC2DA se multiplica por B sumando
+C 0xC2DC B veces
+C 0xC2E1 el cuadro + 1
+C 0xC2E2 DE = bytes por cuadro
+C 0xC2E6 un cuadro mas cada vuelta
+C 0xC2E8 B = bytes por fila
+C 0xC2EC D = filas
+C 0xC2ED el dibujo...
+C 0xC2F7 ...y la lista
+C 0xC2FD los 3 bits bajos de la X: el desplazamiento
+C 0xC2FF justo: el mismo ancho
+C 0xC309 IX = el dibujo
+C 0xC30E de 5 a 7: a la izquierda
+C 0xC312 8 - X...
+C 0xC314 ...x 8 bytes de instrucciones...
+C 0xC315 ...por paso
+C 0xC31A con NZ: hay que desplazar
+C 0xC320 las banderas: bit 0 volteado
+C 0xC323 volteado
+C 0xC32B a desplazar
+C 0xC332 el segundo byte invertido, primero
+C 0xC336 el primero invertido, segundo
+C 0xC33D el segundo...
+C 0xC340 ...y el tercero
+C 0xC343 tres bytes mas en la lista
+C 0xC34B dos bytes mas en el dibujo
+C 0xC34D la fila siguiente
+C 0xC357 ya esta
+C 0xC358 volteado?
+C 0xC35A si
+C 0xC362 a la lista tal cual
+C 0xC365 el segundo
+C 0xC368 dos bytes mas en el dibujo
+C 0xC36C y en la lista
+C 0xC370 la fila siguiente
+C 0xC37A ya esta
+C 0xC37B la tabla de inversion
+C 0xC380 el primero invertido...
+C 0xC384 ...y el segundo
+C 0xC385 al reves en la lista
+C 0xC388 el otro
+C 0xC38B dos bytes mas en el dibujo
+C 0xC38F y en la lista
+C 0xC393 la fila siguiente
+C 0xC39D ya esta
+C 0xC39E el byte de la izquierda empieza vacio
+C 0xC3A0 y el de la derecha
+C 0xC3A4 paso 1: un bit a la derecha por los cuatro bytes
+C 0xC3AC paso 2
+C 0xC3B4 paso 3
+C 0xC3BC paso 4
+C 0xC3C4 L, C, D, E: los cuatro bytes de la fila desplazada
+C 0xC3CC paso 1: un bit a la izquierda por los cuatro bytes
+C 0xC3D4 paso 2
+C 0xC3DC paso 3
+C 0xC3E5 cambiados de sitio
+C 0xC3E9 L, C, D, E como a la derecha
+C 0xC3EA la primera ficha
+C 0xC3F3 fin
+C 0xC3F6 libre: la siguiente
+C 0xC3FB tiene sitio?
+C 0xC402 16 bytes mas
+C 0xC404 sigue
+C 0xC415 si: ya esta
+C 0xC418 en la copia
+C 0xC41B el dibujo, a un lado
+C 0xC41F DE = el bufer
+C 0xC420 HL = el dibujo
+C 0xC421 se guardan los punteros de la fila
+C 0xC425 al bufer
+C 0xC427 a la lista
+C 0xC428 el siguiente
+C 0xC42A B bytes
+C 0xC42C la lista al lado
+C 0xC42D el principio de la fila del bufer
+C 0xC430 32 bytes mas
+C 0xC431 de nuevo en DE
+C 0xC432 el ancho
+C 0xC433 una fila menos
+C 0xC434 sigue
+C 0xC436 ya esta
+C 0xC43F /2
+C 0xC441 /4
+C 0xC445 /8
+C 0xC44C + 0x4280
+C 0xC44D DE = el bufer
+C 0xC457 x 4
+C 0xC458 x 8
+C 0xC45A C = filas
+C 0xC45E HL = la lista, B ancho, C filas
+C 0xC478 la primera ficha (Bowls)
+C 0xC47C 16 bytes
+C 0xC484 0xFE o 0xFF?
+C 0xC490 HL = la ficha
+C 0xC491 16 bytes
+C 0xC493 a cero
+C 0xC496 todos
+C 0xC498 IX = la ficha nueva
+C 0xC49D cero
+C 0xC4A9 16 objetos
+C 0xC4AF el siguiente (3 bytes)
+C 0xC4B2 todos
+C 0xC4B5 el acarreo de la entrada
+C 0xC4BB el tipo de la primera ficha
+C 0xC4BE 0 = Bowls a pie
+C 0xC4C4 la sala sin el bit del sentido
+C 0xC4C6 la de ahora?
+C 0xC4C7 no
+C 0xC4E0 bit 7: mira a la izquierda
+C 0xC4E2 no
+C 0xC4EE DE = la ficha
+C 0xC4EF 16 bytes mas alla
+C 0xC4F2 C = 16
+C 0xC4F3 HL = la segunda
+C 0xC4F4 al reves para el ldir
+C 0xC4F5 copia
+C 0xC4FE Bowls a pie?
+C 0xC4FF si: ya esta
+C 0xC508 ya esta
+C 0xC509 se guarda todo
+C 0xC50D la Y en D
+C 0xC50F la X en E
+C 0xC512 menos la vuelta del bucle (16, 15...)
+C 0xC516 se recupera
+C 0xC518 A como estaba
+C 0xC519 ya esta
+C 0xC51A la sala...
+C 0xC51B ...+ 1: cuantas 0xFF hay que saltar
+C 0xC525 0xFF
+C 0xC52C a buscar
+C 0xC52E 5 bytes: Y, X, contador, banderas y el siguiente
+C 0xC533 la entrada siguiente
+C 0xC535 C = 0xFF
+C 0xC536 busca el 0xFF que acaba la sala
+C 0xC538 B salas
+C 0xC53A la entrada
+C 0xC53B se guarda con las banderas de la entrada
+C 0xC53E 0xFF: fin
+C 0xC542 dibujo
+C 0xC545 con acarreo: el objeto se salta
+C 0xC547 sin acarreo: se crea
+C 0xC54A el puntero a la sala
+C 0xC54B el tipo, al otro A
+C 0xC54F recuperado
+C 0xC559 el alto
+C 0xC55D el puntero
+C 0xC55F la Y y el dy
+C 0xC560 la Y
+C 0xC565 el dy
+C 0xC56D la X y el dx
+C 0xC56E la X
+C 0xC573 el dx
+C 0xC581 el byte del contador
+C 0xC582 6 bits
+C 0xC58C los dos bits de arriba...
+C 0xC58E ...abajo
+C 0xC590 color 0x40 + esos dos bits
+C 0xC592 el quinto byte
+C 0xC595 sin el bit 7
+C 0xC597 con el: +4
+C 0xC59D 7 bits
+C 0xC5A6 la entrada siguiente
+C 0xC5A7 la entrada guardada
+C 0xC5AA el numero de dibujo, al otro A
+C 0xC5AC el segundo byte
+C 0xC5AD la columna
+C 0xC5AF en D
+C 0xC5B1 los 3 bits de arriba...
+C 0xC5B4 el tercer byte
+C 0xC5B5 ...abajo
+C 0xC5B9 sin el bit 5
+C 0xC5BB con el: +8
+C 0xC5BD B = la cuenta - 1
+C 0xC5C0 C = el tercer byte
+C 0xC5C1 la fila
+C 0xC5C3 en E
+C 0xC5C7 la cuenta
+C 0xC5C8 una sola vez?
+C 0xC5CB y el bit 7?
+C 0xC5CD no
+C 0xC5CF el cuarto byte
+C 0xC5D4 los bits 3-5...
+C 0xC5D8 + 1
+C 0xC5D9 la cuenta de verdad
+C 0xC5DA sin el bit 7
+C 0xC5DC el numero de dibujo
+C 0xC5E0 la entrada siguiente
+C 0xC5E1 se guarda
+C 0xC5E2 cada vez: se guarda todo
+C 0xC5E8 se recupera
+C 0xC5ED el dibujo
+C 0xC5EE B veces
+C 0xC5F0 la entrada siguiente
+C 0xC5F1 la de la pila
+C 0xC5F9 el numero de dibujo
+C 0xC5FA se guarda todo
+C 0xC603 las banderas de la entrada...
+C 0xC604 ...solo los bits 6 y 7
+C 0xC606 en C
+C 0xC608 la direccion del dibujo
+C 0xC60B el ancho
+C 0xC60C el alto
+C 0xC60F compuesto
+C 0xC612 H = la columna
+C 0xC613 E = el ancho
+C 0xC614 en vertical?
+C 0xC616 si
+C 0xC618 en horizontal: el ancho
+C 0xC619 con las banderas
+C 0xC61A en C
+C 0xC61D no solido: nada
+C 0xC61F se guarda
+C 0xC620 el tamano
+C 0xC622 en C
+C 0xC623 se multiplica por la cuenta
+C 0xC625 B veces
+C 0xC627 se recupera
+C 0xC628 en vertical?
+C 0xC62A no
+C 0xC62C el alto total
+C 0xC62D sigue
+C 0xC62F el ancho total
+C 0xC644 se recupera todo
+C 0xC647 ya esta
+C 0xC64B la cuenta
+C 0xC64C cada vez
+C 0xC64D la lista de partes
+C 0xC64E cada parte
+C 0xC652 bit 6: la ultima
+C 0xC654 el numero de la parte
+C 0xC655 una vez
+C 0xC65A se recupera
+C 0xC65B la parte siguiente
+C 0xC65C hasta la ultima
+C 0xC65E se recupera
+C 0xC663 B veces
+C 0xC665 se recupera todo
+C 0xC669 ya esta
+C 0xC66A el paso
+C 0xC66B 5 bits
+C 0xC66D bit 7: en columnas
+C 0xC66F si
+C 0xC671 filas
+C 0xC673 ya esta
+C 0xC674 columnas
+C 0xC676 ya esta
+C 0xC677 x 2
+C 0xC678 sin acarreo
+C 0xC67A con acarreo
+C 0xC67B + A
+C 0xC67D sin acarreo
+C 0xC67E con acarreo
+C 0xC67F ya esta
+C 0xC680 la tabla de dibujos
+C 0xC686 la direccion...
+C 0xC689 ...en HL
+C 0xC68A el segundo byte
+C 0xC68D el primero
+C 0xC68E compuesto
+C 0xC690 la posicion
+C 0xC691 en HL
+C 0xC695 + 0x4280
+C 0xC696 en DE
+C 0xC698 el alto
+C 0xC69A los datos
+C 0xC69D volteado (IYH)?
+C 0xC6A1 no
+C 0xC6A4 la columna + el ancho
+C 0xC6A6 la fila...
+C 0xC6A7 ...una menos (32 bytes)
+C 0xC6AF y en 0xC7E6
+C 0xC6B2 y en 0xC701
+C 0xC6B5 y en 0xC739
+C 0xC6B8 HL = el bufer
+C 0xC6B9 el tamano
+C 0xC6BC x 4
+C 0xC6BE x 8
+C 0xC6C3 el tamano
+C 0xC6C4 la posicion
+C 0xC6C5 los colores
+C 0xC6C8 volteado?
+C 0xC6CA no
+C 0xC6CC la columna...
+C 0xC6CD ...+ el ancho...
+# --- segunda pasada (2)
+C 0xC6CE ...- 1: se empieza por la ultima columna
+C 0xC6CF en H
+C 0xC6D1 fila / 8 en H, el resto arriba en A
+C 0xC6DA con la columna
+C 0xC6DB L
+C 0xC6DF + 0x4000
+C 0xC6E0 los colores del dibujo
+C 0xC6E2 bit 7?
+C 0xC6E9 el color en D
+C 0xC6EC 0: transparente
+C 0xC6F1 E = la tinta
+C 0xC6F2 el color...
+C 0xC6F3 ...sin la tinta...
+C 0xC6F5 ...con ella
+C 0xC6F6 en D
+C 0xC6F7 el color para todo el dibujo
+C 0xC6F8 se guardan ancho, alto y el principio
+C 0xC6FA el color
+C 0xC6FB el siguiente
+C 0xC6FC B bytes
+C 0xC6FE el principio de la fila
+C 0xC6FF 32 bytes...
+C 0xC701 ...mas (adc reescrito por 0xC6B2: suma o resta)
+C 0xC703 el tamano
+C 0xC704 una fila menos
+C 0xC705 sigue
+C 0xC707 ya esta
+C 0xC708 la posicion
+C 0xC709 el dibujo
+C 0xC70A el primero de la lista
+C 0xC70E el puntero
+C 0xC70F la posicion de partida
+C 0xC710 otra vez guardada
+C 0xC711 el desplazamiento
+C 0xC715 el puntero
+C 0xC716 el numero de la parte
+C 0xC717 en A
+C 0xC71B el puntero
+C 0xC71E la siguiente
+C 0xC71F hasta la ultima
+C 0xC721 la posicion
+C 0xC722 ya esta
+C 0xC725 bit 6: volteado
+C 0xC72A el ancho...
+C 0xC72B ...+ la columna...
+C 0xC72C ...- 1: la ultima
+C 0xC72D en L
+C 0xC72E se guardan ancho, alto y el principio
+C 0xC730 el color
+C 0xC731 al bufer
+C 0xC732 el siguiente del dibujo
+C 0xC733 el anterior del bufer: al reves
+C 0xC734 B bytes
+C 0xC736 el principio de la fila
+C 0xC737 32 bytes...
+C 0xC739 ...mas (reescrito)
+C 0xC73B el tamano
+C 0xC73C una fila menos
+C 0xC73D sigue
+C 0xC73F ya esta
+C 0xC740 el byte
+C 0xC744 + E
+C 0xC745 E
+C 0xC746 el byte otra vez
+C 0xC747 los bits 3-5...
+C 0xC74D + D
+C 0xC74E D
+C 0xC74F ya esta
+C 0xC750 3 bits
+C 0xC752 de 0 a 3: positivo
+C 0xC754 ya esta
+C 0xC755 de 4 a 7: -4 a -1
+C 0xC757 ya esta
+C 0xC75B X / 8...
+C 0xC75E ...5 bits
+C 0xC760 en L
+C 0xC761 H = 0
+C 0xC766 Y x 4 (32 bytes por fila de 8)...
+C 0xC76E con la columna
+C 0xC76F L
+C 0xC770 el bufer
+C 0xC773 + 0x4000
+C 0xC77D Y dentro del caracter
+C 0xC77F justa: ya esta
+C 0xC780 una fila de caracteres mas
+C 0xC781 ya esta
+C 0xC785 + 0x1C50: la ficha anterior
+C 0xC78A IX - 0x10 (0x1C50 + 0xE3A0 = 0x10000 - 0x10)
+C 0xC78C pasada la primera: ya esta
+C 0xC792 libre: la anterior
+C 0xC797 tiene sitio?
+C 0xC79B la anterior
+C 0xC79F volteado?
+C 0xC7A1 no: copia derecha
+C 0xC7A3 el ancho...
+C 0xC7A4 ...+ L...
+C 0xC7A5 ...- 1
+C 0xC7A6 la ultima columna
+C 0xC7A7 DE = el bufer, HL = el dibujo
+C 0xC7A8 el dibujo...
+C 0xC7AB ...y la tabla de inversion
+C 0xC7AD sin acarreo para el adc
+C 0xC7AE se guardan ancho, alto y el principio
+C 0xC7B3 el byte invertido
+C 0xC7B4 al bufer
+C 0xC7B5 al reves
+C 0xC7B6 el siguiente del dibujo
+C 0xC7B8 B bytes
+C 0xC7BA el principio de la fila
+C 0xC7BB 32 bytes...
+C 0xC7BE ...mas (reescrito)
+C 0xC7C0 en DE
+C 0xC7C1 el tamano
+C 0xC7C2 una fila menos
+C 0xC7C3 sigue
+C 0xC7C5 DE = detras del dibujo...
+C 0xC7C7 ...los colores
+C 0xC7C8 ya esta
+C 0xC7CC DE = la lista, HL = el bufer
+C 0xC7D4 sin fondo: ya esta
+C 0xC7D5 el dibujo
+C 0xC7D9 HL = el bufer de colores
+C 0xC7DA sin acarreo para el adc
+C 0xC7DB se guardan ancho, alto y el principio
+C 0xC7DD el byte
+C 0xC7DE al bufer
+C 0xC7DF el siguiente
+C 0xC7E1 B bytes
+C 0xC7E3 el principio de la fila
+C 0xC7E4 32 bytes...
+C 0xC7E6 ...mas (reescrito)
+C 0xC7E8 el tamano
+C 0xC7E9 una fila menos
+C 0xC7EA sigue
+C 0xC7EC ya esta
+C 0xC7ED se guarda todo
+C 0xC7F0 el color
+C 0xC7F1 bit 6: la segunda tabla
+C 0xC7F3 si
+C 0xC7F5 la primera
+C 0xC7F8 sigue
+C 0xC7FA la segunda
+C 0xC7FD los 3 bits bajos: el fondo
+C 0xC802 el color
+C 0xC803 el fondo en D
+C 0xC804 los bits 3-5: la tinta
+C 0xC806 abajo
+C 0xC80F la tinta, arriba...
+C 0xC818 ...con el fondo
+C 0xC819 se recupera todo
+C 0xC81C ya esta
+C 0xC81D BC = A
+C 0xC820 la tabla
+C 0xC821 + A
+C 0xC822 el byte
+C 0xC823 la tabla
+C 0xC824 ya esta
+C 0xC835 se guarda B
+C 0xC836 8 bytes
+C 0xC838 WRTVRM
+C 0xC83B el siguiente
+C 0xC83C 8 veces
+C 0xC83E se recupera
+C 0xC83F ya esta
+C 0xC842 en B
+C 0xC846 sin interrupciones mientras la BIOS no esta
+C 0xC849 la de antes
+C 0xC850 a 0x0000
+C 0xC853 0x280 colores
+C 0xC856 la cuenta
+C 0xC85B 8 veces
+C 0xC85E el siguiente
+C 0xC85F 8 bytes iguales
+C 0xC861 la cuenta
+C 0xC862 el siguiente color
+C 0xC863 uno menos
+C 0xC866 hasta los 0x280
+C 0xC86B 0x1400 bytes
+C 0xC86E a la VRAM 0x2400
+C 0xC871 por los puertos (0xECE2)
+C 0xC876 en B
+C 0xC87A se pone
+C 0xC87C interrupciones
+C 0xC87D la de ahora
+C 0xC884 a la VRAM 0x0000
+C 0xC887 IX = 0x400...
+C 0xC88B 20 columnas
+C 0xC88D al orden de SCREEN 2 y a la VRAM (0xECA8)
+C 0xC890 ya esta
+C 0xC891 0x46: el color del marco
+C 0xC893 el bufer
+C 0xC899 0x280 bytes
+C 0xC89C el primero
+C 0xC89D todos
+C 0xC89F y el resto...
+C 0xC8A1 ...0x1400 bytes...
+C 0xC8A4 ...a cero
+C 0xC8A6 ya esta
+C 0xC8AC solo el 6?
+C 0xC8AE no: nada
+C 0xC8B3 la ficha de entrada...
+C 0xC8B6 ...a la de vuelta
+C 0xC8B9 16 bytes
+C 0xC8BC copia
+C 0xC8C4 ya esta
+C 0xC8CB A = 0
+C 0xC8D5 el semiperiodo bajo al azar
+C 0xC8D6 y el alto 0x60
+C 0xC8DF no
+C 0xC8E4 sigue
+C 0xC8EF un 1 mas...
+C 0xC8F6 sin acabar
+C 0xC8F8 la mascara: la cuenta al reves
+C 0xC8F9 la tabla de inversion
+C 0xC8FC C = la mascara invertida
+C 0xC8FD D = la mascara
+C 0xC8FE 32 filas
+C 0xC903 X justa?
+C 0xC905 no
+C 0xC90D 32 filas
+C 0xC90F ya esta
+C 0xC916 el tercer byte...
+C 0xC918 ...con la mascara E
+C 0xC91D 32 filas
+C 0xC91F ya esta
+C 0xC92A la mascara
+C 0xC92F mira al otro lado: da vueltas
+C 0xC938 saltando: nada mas
+C 0xC93C aun no
+C 0xC947 pasado el 7?
+C 0xC949 no
+C 0xC94E en el 8: espera 16
+C 0xC952 la vida
+C 0xC959 el byte de la derecha...
+C 0xC95B ...con la mascara D
+C 0xC95D el de la izquierda...
+C 0xC95F ...con la C
+C 0xC961 ya esta
+C 0xC964 no
+C 0xC96E ya rebotado
+C 0xC975 el sentido...
+C 0xC979 ...al reves: 1 o 2
+C 0xC97B como si se pulsara
+C 0xC97D saltando?
+C 0xC983 si: sigue el salto
+C 0xC988 lo pulsado
+C 0xC989 dx = 0
+C 0xC98C no
+C 0xC992 3
+C 0xC996 no
+C 0xC99C -3
+C 0xC9A6 no
+C 0xC9B1 derecha, izquierda o abajo?
+C 0xC9B3 nada: quieto
+C 0xC9B8 cada 4 pixeles...
+C 0xC9BD ...el sonido del paso
+C 0xC9C6 el siguiente
+C 0xC9C7 hasta 6
+C 0xC9C9 no
+C 0xC9CB de vuelta a 0
+C 0xC9CF 2 bytes de ancho
+C 0xC9EA bajando: sigue
+C 0xC9EC dentro: sigue
+C 0xC9EE la ficha
+C 0xC9F3 Y = 0x70, la vecina 2 (arriba)
+C 0xC9F9 la ficha
+C 0xC9FB se tira la vuelta...
+C 0xC9FC ...: al bucle
+C 0xCA21 no
+C 0xCA26 + 1
+C 0xCA27 hasta 8
+C 0xCA29 aun subiendo o bajando
+C 0xCA2B mas de 8: ya no
+C 0xCA31 ya esta
+C 0xCA35 la fila...
+C 0xCA3C sin interrupciones: la pila es la lista
+C 0xCA46 la fila, al otro A
+C 0xCA47 0 acaba
+C 0xCA4B la fila
+C 0xCA4C la columna
+C 0xCA4D la misma?
+C 0xCA4E no: el siguiente
+C 0xCA50 encima o debajo?
+C 0xCA52 encima
+C 0xCA54 dentro?
+C 0xCA55 no
+C 0xCA57 justo al lado?
+C 0xCA58 no
+C 0xCA60 X / 8 ...
+C 0xCA72 + ancho y alto
+C 0xCA73 + 0x429F: el bufer bajo los pies
+C 0xCA77 lo que hay pintado...
+C 0xCA7B ...en esa fila...
+C 0xCA7C ...y en la de abajo
+C 0xCA83 el ancho
+C 0xCA86 la ultima fila del dibujo de Bowls
+C 0xCA88 se tocan?
+C 0xCA89 si: nada
+C 0xCA8F ya esta
+C 0xCA9D interrupciones
+C 0xCA9E ya esta
+C 0xCA9F el siguiente
+C 0xCAA0 sigue
+C 0xCAA2 al otro lado
+C 0xCAA5 no
+C 0xCAA7 justo al lado?
+C 0xCAA8 no
+C 0xCAB0 X / 8 ...
+C 0xCAC1 + ancho
+C 0xCAC2 + 0x42A0
+C 0xCAC6 lo pintado...
+C 0xCACA ...en esa fila...
+C 0xCACB ...y en la de abajo
+C 0xCACF el ancho
+C 0xCAD5 dos filas atras...
+C 0xCAD9 se tocan?
+C 0xCADA si: nada
+C 0xCAE0 ya esta
+C 0xCAE5 GTSTCK
+C 0xCAE8 la tabla
+C 0xCAEE los bits de direccion
+C 0xCAEF se guardan
+C 0xCAF3 GTTRIG
+C 0xCAF6 se recuperan
+C 0xCAF7 el disparo: bit 4
+C 0xCAF9 con la direccion
+C 0xCAFA ya esta
+C 0xCB0A la X nueva
+C 0xCB0D justa: no
+C 0xCB0F un byte mas
+C 0xCB13 X / 8 ...
+C 0xCB1F la Y nueva
+# --- segunda pasada (3)
+C 0xCB23 Y justa?
+C 0xCB25 si
+C 0xCB27 una fila mas de alto
+C 0xCB28 Y / 8 ...
+C 0xCB38 0 acaba la lista
+C 0xCB3C la columna del objeto...
+C 0xCB3D ...menos la del rectangulo
+C 0xCB3E a su izquierda
+C 0xCB40 pasado el ancho?
+C 0xCB41 si: no se tocan
+C 0xCB44 la fila del objeto...
+C 0xCB45 ...menos la del rectangulo
+C 0xCB46 encima
+C 0xCB48 pasado el alto?
+C 0xCB49 no se tocan: el siguiente
+C 0xCB4E dy...
+C 0xCB4F 0: de lado
+C 0xCB53 negativo: sube
+C 0xCB59 la fila de arriba del rectangulo...
+C 0xCB6E el siguiente
+C 0xCB71 la fila de abajo del rectangulo...
+C 0xCB74 ...en pixeles
+C 0xCB78 la toca
+C 0xCB83 hacia la izquierda: tal cual
+C 0xCB88 al borde del caracter
+C 0xCB90 el siguiente
+C 0xCB95 al borde del caracter
+C 0xCB9D el siguiente
+C 0xCB9F por encima: cuanto
+C 0xCBA1 mas que el alto?
+C 0xCBA2 sigue
+C 0xCBA4 a la izquierda: cuanto
+C 0xCBA6 mas que el ancho?
+C 0xCBA7 no: mira la fila
+C 0xCBA9 se salta la fila y el alto
+C 0xCBAA el siguiente
+C 0xCBB0 interrupciones
+C 0xCBB1 ya esta
+C 0xCBB2 la X de Bowls
+C 0xCBB9 menos de 4?
+C 0xCBBB si: a la izquierda
+C 0xCBC0 0xED o mas?
+C 0xCBC2 si: a la derecha
+C 0xCBC4 la Y
+C 0xCBC9 0x98 o mas?
+C 0xCBCB no: sigue en la sala
+C 0xCBCF y otra vez, por si la sala nueva...
+C 0xCBD1 la coordenada de entrada
+C 0xCBD5 H = 0
+C 0xCBD7 B = 0
+C 0xCBD8 x 2
+C 0xCBD9 x 4
+C 0xCBDD + 0xE448
+C 0xCBDE + la direccion
+C 0xCBE3 la sala nueva, al otro A
+C 0xCBEB la ficha
+C 0xCBF8 a la ficha de entrada
+C 0xCBFB 16 bytes
+C 0xCBFE copia
+C 0xCC03 Bowls recien entrado
+C 0xCC0A ya esta
+C 0xCC0E X justa: sin desplazar
+C 0xCC10 las banderas
+C 0xCC11 volteado?
+C 0xCC13 si
+C 0xCC1E a desplazar
+C 0xCC20 la tabla de inversion
+C 0xCC25 el primero invertido, al tercero
+C 0xCC29 el segundo
+C 0xCC2D el tercero, al primero
+C 0xCC2E desplaza (0xC3A0)
+C 0xCC31 cuatro bytes a la lista
+C 0xCC3D 4 mas en la lista
+C 0xCC42 3 mas en el dibujo
+C 0xCC45 la fila siguiente
+C 0xCC4F ya esta
+C 0xCC50 volteado?
+C 0xCC52 3 bytes por fila
+C 0xCC55 si
+C 0xCC5A tal cual
+C 0xCC69 3 mas en el dibujo
+C 0xCC6B y en la lista
+C 0xCC6D la fila siguiente
+C 0xCC77 ya esta
+C 0xCC78 la tabla de inversion
+C 0xCC7D el primero invertido...
+C 0xCC7E ...al tercero
+C 0xCC84 el segundo invertido
+C 0xCC85 ...en medio
+C 0xCC8B el tercero invertido...
+C 0xCC8C ...al primero
+C 0xCC8F 3 mas en el dibujo
+C 0xCC91 y en la lista
+C 0xCC93 la fila siguiente
+C 0xCC9D ya esta
+C 0xCC9E la primera ficha
+C 0xCCA5 0xFF: fin
+C 0xCCA8 0xFE: libre
+C 0xCCAC la tabla de manejadores
+C 0xCCB2 su direccion...
+C 0xCCB5 ...en HL
+C 0xCCB9 la ficha siguiente
+C 0xCCBE sigue
+C 0xCCC0 la ficha de Bowls
+C 0xCCC7 X / 8
+C 0xCCCC D = columna de Bowls
+C 0xCCD0 X / 8
+C 0xCCD5 la distancia
+C 0xCCD6 a la izquierda de Bowls
+C 0xCCD9 menos el ancho de Bowls
+C 0xCCDC mas lejos: no
+C 0xCCDD cuanto se solapan
+C 0xCCDF B
+C 0xCCE0 se guarda
+C 0xCCE5 no se solapan en vertical
+C 0xCCE6 las filas, al otro A
+C 0xCCE7 la distancia
+C 0xCCEB las filas
+C 0xCCEC C
+C 0xCCED cada fila
+C 0xCCF1 un pixel de los dos?
+C 0xCCF2 si: se tocan
+C 0xCCF4 el siguiente
+C 0xCCF6 los B que se solapan
+C 0xCCF8 el principio de la fila
+C 0xCCFC la fila siguiente del objeto
+C 0xCCFF la de Bowls
+C 0xCD04 una fila menos
+C 0xCD05 sigue
+C 0xCD07 no se tocan
+C 0xCD08 se tira lo guardado
+C 0xCD0F ya esta
+C 0xCD10 la distancia
+C 0xCD12 C
+C 0xCD16 mas lejos
+C 0xCD17 cuanto se solapan
+C 0xCD19 B
+C 0xCD1A se guarda
+C 0xCD1F no en vertical
+C 0xCD20 las filas
+C 0xCD21 la distancia
+C 0xCD22 en la lista de Bowls
+C 0xCD27 las filas
+C 0xCD28 C
+C 0xCD29 a comparar
+C 0xCD2E la Y del objeto menos la de Bowls
+C 0xCD31 encima
+C 0xCD33 el alto de Bowls...
+C 0xCD3C debajo de Bowls?
+C 0xCD3D si: no
+C 0xCD3E la distancia
+C 0xCD3F el ancho del objeto
+C 0xCD42 fila de Bowls donde empieza...
+C 0xCD43 ...distancia x ancho
+C 0xCD46 su lista
+C 0xCD4F las filas que se solapan
+C 0xCD57 acarreo: se solapan
+C 0xCD58 ya esta
+C 0xCD59 al reves
+C 0xCD5E el alto del objeto...
+C 0xCD64 encima de el?
+C 0xCD65 no
+C 0xCD66 la distancia
+C 0xCD6B distancia x ancho
+C 0xCD77 las filas que se solapan
+C 0xCD79 la lista de Bowls
+C 0xCD80 acarreo: se solapan
+C 0xCD81 ya esta
+C 0xCD85 3 huecos
+C 0xCD88 0xFF + 1 = 0
+C 0xCD89 hueco: a buscar
+C 0xCD8B el siguiente
+C 0xCD92 ya esta
+C 0xCD96 X / 8
+C 0xCD9F Y / 8
+C 0xCDA5 el hueco
+C 0xCDAC 16 objetos
+C 0xCDAE en esta sala?
+C 0xCDB0 si
+C 0xCDB2 se salta la Y
+C 0xCDB3 y la X
+C 0xCDB4 el siguiente
+C 0xCDBA nada
+C 0xCDBB ya esta
+C 0xCDBC su Y menos la de Bowls...
+C 0xCDC0 a menos de 3?
+C 0xCDC5 no
+C 0xCDC7 su X
+C 0xCDC9 menos la de Bowls
+C 0xCDCA a menos de 3?
+C 0xCDCF no
+C 0xCDD1 el hueco
+C 0xCDD7 la sala del objeto
+C 0xCDDD 16 - la cuenta = el numero
+C 0xCDDE al hueco
+C 0xCDE5 sin acarreo
+C 0xCDE6 los tres huecos en el marcador...
+C 0xCDE9 ...9 x 3 caracteres...
+C 0xCDEC ...en blanco
+C 0xCDF7 el primero en 0xA8
+C 0xCDFD el segundo...
+C 0xCDFF ...en 0xC0
+C 0xCE04 el tercero...
+C 0xCE06 ...en 0xD8
+C 0xCE0B hueco vacio
+C 0xCE0E se guarda HL
+C 0xCE15 la direccion del dibujo
+C 0xCE19 ancho
+C 0xCE1B alto
+C 0xCE1C los datos
+C 0xCE1D la columna en la VRAM: E x 1
+C 0xCE1F HL = la VRAM, DE = los datos
+C 0xCE20 se guarda el tamano
+C 0xCE21 el ancho...
+C 0xCE25 ...x 8
+C 0xCE26 cada columna
+C 0xCE28 el byte...
+C 0xCE29 ...a la VRAM (WRTVRM)
+C 0xCE2C 8 bytes mas: el caracter de al lado
+C 0xCE34 el siguiente
+C 0xCE35 la fila
+C 0xCE37 el principio
+C 0xCE38 la linea dentro del caracter
+C 0xCE3B la siguiente
+C 0xCE40 ha cambiado de caracter?
+C 0xCE41 no
+C 0xCE43 si: al de abajo
+C 0xCE47 el tamano
+C 0xCE48 una linea menos
+C 0xCE49 sigue
+C 0xCE4B el tamano
+C 0xCE4C los colores: 0x2000 mas alla
+C 0xCE4E el primero
+C 0xCE4F bit 7: uno para todo
+C 0xCE51 si
+C 0xCE56 se recupera HL
+C 0xCE57 ya esta
+C 0xCE58 el color
+C 0xCE60 se recupera HL
+C 0xCE61 ya esta
+C 0xCE62 sin acarreo
+C 0xCE63 se guardan
+C 0xCE65 el color
+C 0xCE6C el siguiente
+C 0xCE6D toda la fila
+C 0xCE6F el principio
+C 0xCE70 la fila de caracteres de abajo
+C 0xCE75 una menos
+C 0xCE76 sigue
+C 0xCE78 ya esta
+C 0xCE79 se guardan
+C 0xCE7E toda la fila
+C 0xCE80 el principio
+C 0xCE81 la fila de abajo
+C 0xCE86 una menos
+C 0xCE87 sigue
+C 0xCE89 ya esta
+C 0xCE8D acarreo: sin objetos
+C 0xCE8E se guarda la ficha
+C 0xCE98 ya esta
+C 0xCE99 sin interrupciones mientras suena
+C 0xCE9D el primero...
+C 0xCEA1 ...y el segundo
+C 0xCEA2 los dos a 0: callado
+C 0xCEA3 el segundo...
+C 0xCEA4 ...en el ld l de 0xCEBB
+C 0xCEA9 20 vueltas
+C 0xCEAB el primer semiperiodo
+C 0xCEAC aun no
+C 0xCEAE cambia el bit
+C 0xCEB2 reescrito por 0xCE9E
+C 0xCEB4 el segundo
+C 0xCEB5 aun no
+C 0xCEB7 cambia el bit
+C 0xCEBB reescrito por 0xCEA4
+C 0xCEBD 20 veces
+C 0xCEC5 interrupciones
+C 0xCEC6 ya esta
+C 0xCEC7 abajo?
+C 0xCEC9 no
+C 0xCED2 el primero del inventario
+C 0xCED5 vacio
+C 0xCED6 se guarda
+C 0xCEDC el tercero
+C 0xCEDE queda vacio
+C 0xCEE0 el segundo...
+C 0xCEE2 ...pasa al tercero? no: el tercero al segundo
+C 0xCEE3 el primero...
+C 0xCEE4 ...el segundo
+C 0xCEE8 lo pulsado: nada
+C 0xCEEA ya esta
+C 0xCEEE Y / 8
+C 0xCEF7 X / 8
+C 0xCEFD ya esta
+C 0xCF01 el objeto
+C 0xCF02 su dibujo (0x7C + objeto)
+C 0xCF0C 4 menos el ancho...
+C 0xCF0F ...+ la fila de Bowls
+C 0xCF10 D
+C 0xCF11 el alto
+C 0xCF15 no: se deja
+C 0xCF17 la columna de abajo
+C 0xCF1C no hay nada: se deja
+C 0xCF1E hay algo: no se deja
+C 0xCF25 la lista por la pila
+C 0xCF2A la columna, al otro A
+C 0xCF2B fila y alto
+C 0xCF2C 0 acaba
+C 0xCF2E no hay
+C 0xCF30 la columna
+C 0xCF31 la misma?
+C 0xCF32 no
+C 0xCF35 columna y ancho
+C 0xCF36 la fila...
+C 0xCF37 ...dentro?
+C 0xCF38 no
+C 0xCF3B no
+C 0xCF41 interrupciones
+C 0xCF42 acarreo: si
+C 0xCF43 se salta
+C 0xCF44 sigue
+C 0xCF4A sin acarreo: no
+C 0xCF4B interrupciones
+C 0xCF4C ya esta
+C 0xCF50 el objeto x 3...
+C 0xCF53 ...en 0xE950
+C 0xCF58 la sala
+# --- segunda pasada (4)
+C 0xCF59 su Y
+C 0xCF5B su X
+C 0xCF61 se guarda la ficha
+C 0xCF63 y el numero
+C 0xCF67 el objeto...
+C 0xCF68 ...su dibujo 0x7C + objeto
+C 0xCF70 se guarda todo...
+C 0xCF75 ...y a la VRAM
+C 0xCF7D ya esta
+C 0xCFB8 la base del dibujo (un cuadro antes del primero)
+C 0xCFBB 4 cuadros, uno por cuadro
+C 0xCFC1 la base
+C 0xCFC4 4 cuadros
+C 0xCFCA la base
+C 0xCFCD 5 cuadros
+C 0xCFD3 la base
+C 0xCFD6 4 cuadros, cada 2
+C 0xCFDC la base
+C 0xCFDF 4 cuadros
+C 0xCFE5 la base
+C 0xCFE8 2 cuadros
+C 0xCFEE la base
+C 0xCFF1 8 cuadros, cada 2
+C 0xCFF7 la base
+C 0xCFFA 4 cuadros, cada 2
+C 0xD000 la base
+C 0xD003 4 cuadros, cada 2
+C 0xD009 la base
+C 0xD00C 3 cuadros
+C 0xD021 el objeto...
+C 0xD025 ...hace de Bowls (IY)
+C 0xD027 y Bowls de objeto (IX)
+C 0xD02E el objeto otra vez
+C 0xD034 no se tocan
+C 0xD03D ya esta
+C 0xD041 3 huecos
+C 0xD044 busca A
+C 0xD046 Z si lo lleva
+C 0xD047 la base
+C 0xD04A 4 cuadros, cada 2
+C 0xD04D al comun de 24 pixeles
+C 0xD04F la base
+C 0xD052 4 cuadros
+C 0xD055 al comun
+C 0xD057 la base
+C 0xD05A 6 cuadros
+C 0xD05D al comun
+C 0xD05F la base
+C 0xD062 4 cuadros, cada 2
+C 0xD065 al comun
+C 0xD067 la base
+C 0xD06A 4 cuadros, cada 2
+C 0xD070 la base
+C 0xD073 4 cuadros
+C 0xD076 al comun de 16 pixeles
+C 0xD078 la base
+C 0xD07B 4 cuadros
+C 0xD07E al comun de 16
+C 0xD080 la base
+C 0xD083 6 cuadros, cada 2
+C 0xD086 al comun de 24
+C 0xD088 nada
+C 0xD089 ya esta
+C 0xD08E tocado por la bala: se deshace
+C 0xD096 su dibujo en la lista
+C 0xD0A6 el alto x 8...
+C 0xD0A8 ...filas
+C 0xD0AF todas borradas?
+C 0xD0B0 si
+C 0xD0B7 el siguiente
+C 0xD0B8 todo el ancho
+C 0xD0BA una fila menos
+C 0xD0BB sigue
+C 0xD0C2 las filas x 4...
+C 0xD0C4 ...el semiperiodo
+C 0xD0C8 ya esta
+C 0xD0CD ya esta
+C 0xD0D4 y su color
+C 0xD0DC ancho y alto en caracteres
+C 0xD0E5 el ancho, guardado
+C 0xD0E6 el color
+C 0xD0E7 el siguiente
+C 0xD0E8 todo el ancho
+C 0xD0EA otra vez el ancho
+C 0xD0EB una fila menos
+C 0xD0EC sigue
+C 0xD0F1 el final de la lista
+C 0xD0F6 tocado: se deshace
+C 0xD0FE su dibujo de 16
+C 0xD101 y se deshace
+C 0xD103 se guardan dibujo...
+C 0xD104 ...y cuadros
+C 0xD108 aun no
+C 0xD11B el bit de mirar
+C 0xD123 aun no
+C 0xD133 cuadros y velocidad
+C 0xD135 cada cuadro
+C 0xD13A uno si y otro no
+C 0xD141 este no
+C 0xD146 el siguiente
+C 0xD147 hasta B
+C 0xD14A de vuelta al 0
+C 0xD160 el dibujo
+C 0xD161 ya esta
+C 0xD165 Bowls
+C 0xD169 0: abajo
+C 0xD16C 1: abajo por la derecha
+C 0xD16F 2: arriba por la izquierda
+C 0xD175 3: arriba por la derecha
+C 0xD17A no esta ahi
+C 0xD17E la X de Bowls
+C 0xD184 Y = 0x70, la vecina 2 (arriba)
+C 0xD187 la Y de Bowls
+C 0xD18D se tira la vuelta...
+C 0xD18E ...: al bucle
+C 0xD192 la Y de Bowls
+C 0xD195 por debajo de 0x88?
+C 0xD19B no
+C 0xD19C X = 0x12, la vecina 1 (derecha)
+C 0xD19F la X
+C 0xD1A5 Y = 0x10, la vecina 3 (abajo)
+C 0xD1AA la Y
+C 0xD1AD por debajo de 0x88?
+C 0xD1B3 no
+C 0xD1B4 X = 0xE0, la vecina 0 (izquierda)
+C 0xD1B9 la Y
+C 0xD1BC por encima de 8?
+C 0xD1C1 no
+C 0xD1C2 X = 0x1A, la vecina 1
+C 0xD1C7 la X de Bowls
+C 0xD1CA 0xE8 o mas?
+C 0xD1CC acarreo si
+C 0xD1CD ya esta
+C 0xD1CE la X
+C 0xD1D1 menos de 8?
+C 0xD1D3 acarreo si
+C 0xD1D9 no dispara
+C 0xD1DE ya hay una
+C 0xD1E3 sin balas
+C 0xD1EA la bala x 8...
+C 0xD1EE ...en la VRAM 0x2240
+C 0xD1F4 color 0x11: negro, se borra
+C 0xD1FF se guarda Bowls
+C 0xD204 la nueva...
+C 0xD206 ...en IY
+C 0xD208 Bowls en IX
+C 0xD212 mira a la derecha
+C 0xD221 + 16
+C 0xD22A un caracter de alto
+C 0xD22E sin fondo guardado
+C 0xD236 ya esta
+C 0xD23A la X de antes
+C 0xD23B 16 pixeles
+C 0xD244 se ha parado: fin
+C 0xD251 0xE8 o mas: fin
+C 0xD253 menos de 7...
+C 0xD255 ...fin
+C 0xD25A el dibujo cambia de lado cada cuadro
+C 0xD269 la ficha siguiente
+C 0xD26E ya tocado
+C 0xD277 la piedra (6) no
+C 0xD280 tocado?
+C 0xD284 no
+C 0xD28A la bala se acaba
+C 0xD28C la siguiente...
+C 0xD28F ...hasta el final
+C 0xD293 ya esta
+C 0xD298 el bit 0 de las banderas de Bowls (+0x0E)
+C 0xD29D ya esta
+C 0xD2A1 aun no: mira si Bowls lo toca
+C 0xD2AE se guarda todo
+C 0xD2BC la clase...
+C 0xD2C4 lo que vale
+C 0xD2C6 apagado: ya esta
+C 0xD2CA el color
+C 0xD2CB rojo o verde
+C 0xD2CD 2x2
+C 0xD2D3 2 filas
+C 0xD2D5 el otro
+C 0xD2DA ...a la VRAM
+C 0xD2E1 ya esta
+C 0xD2E5 no lo toca
+C 0xD2EA ya esta
+C 0xD2EF Bowls
+C 0xD2F6 la X del interruptor menos la de Bowls...
+C 0xD2F9 ...a menos de 8?
+C 0xD2FD no
+C 0xD301 la Y menos la de Bowls...
+C 0xD304 ...a menos de 0x14?
+C 0xD308 no
+C 0xD312 la accion
+C 0xD324 se guarda la ficha
+C 0xD329 y la lista de rectangulos
+C 0xD32A la sala 46...
+C 0xD32C ...con sus objetos? no: sin acarreo y con 0x2E
+C 0xD330 la lista de rectangulos otra vez
+C 0xD334 la ficha
+C 0xD336 ya esta
+C 0xD337 acarreo: aun no
+C 0xD33C ya pulsado
+C 0xD33D el objeto 3
+C 0xD342 no lo lleva
+C 0xD346 el bit 0...
+C 0xD349 ...cambia
+C 0xD350 se tira la vuelta
+C 0xD354 acarreo
+C 0xD359 ya pulsado
+C 0xD35D sigue
+C 0xD363 la clase 0?
+C 0xD364 no
+C 0xD36B lo lleva: pasa
+C 0xD36C Bowls
+C 0xD373 por debajo de 0x60?
+C 0xD375 no
+C 0xD376 la X
+C 0xD379 pasada 0x1C?
+C 0xD37B no
+C 0xD37C no pasa de 0x1C
+C 0xD380 ya esta
+C 0xD381 la clase 1?
+C 0xD382 la puerta del ascensor
+C 0xD384 la clase, al otro A
+C 0xD385 Bowls
+C 0xD389 en la misma X que la puerta?
+C 0xD38F no
+C 0xD390 y en la misma Y?
+C 0xD396 no
+C 0xD397 la clase
+C 0xD398 2?
+C 0xD399 no: 3 o 4
+C 0xD39E ya abierta?
+C 0xD39F si
+C 0xD3A1 el objeto 5
+C 0xD3A6 no lo lleva
+C 0xD3A7 0xE962: el objeto 5 pasa a la sala 9
+C 0xD3AC abierta
+C 0xD3B1 la sala de nuevo con sus objetos
+C 0xD3B7 la X...
+C 0xD3B8 ...24 mas: lo que hay al otro lado
+C 0xD3C4 la segunda ficha
+C 0xD3C8 el tipo
+C 0xD3CB 3?
+C 0xD3CD si
+C 0xD3CF 0xFF: fin
+C 0xD3D1 la siguiente
+C 0xD3D8 color 0x40
+C 0xD3DC el objeto 3
+C 0xD3E1 no lo lleva
+C 0xD3E5 la puerta abierta?
+C 0xD3E6 no
+C 0xD3E7 color 0x41
+C 0xD3EB ya esta
+C 0xD3EC la clase 3?
+C 0xD3ED no: el reactor
+C 0xD3EF el objeto 7
+C 0xD3F4 no lo lleva
+C 0xD3F5 5 balas
+C 0xD3FC sus dibujos...
+C 0xD3FF ...en la VRAM 0x2240
+C 0xD402 el color...
+C 0xD40B el siguiente
+C 0xD40C 5
+C 0xD40F ya esta
+C 0xD413 ninguna aun?
+C 0xD414 una ya
+C 0xD416 el objeto 8
+C 0xD41B no lo lleva
+C 0xD422 la primera
+C 0xD427 y se quita el objeto 8
+C 0xD42C el siguiente...
+C 0xD42D ...pasa a su sitio
+C 0xD430 era el ultimo?
+C 0xD439 sigue
+C 0xD440 no lo lleva
+C 0xD441 las dos
+C 0xD446 se quita el objeto 6
+C 0xD460 hacia un lado...
+C 0xD462 ...frena...
+C 0xD463 ...hasta -8
+C 0xD467 ...o acelera...
+C 0xD468 ...hasta 8
+C 0xD46D aun no
+C 0xD472 cambia de sentido
+C 0xD47E lo mismo en Y
+C 0xD481 hasta 4
+C 0xD486 hasta -4
+C 0xD48B aun no
+C 0xD490 cambia
+C 0xD495 al acabar: toca a Bowls...
+C 0xD499 ...despues el dibujo de 16...
+C 0xD49D ...con su base...
+C 0xD4A1 ...y antes se mueve (0xD14E)
+C 0xD4A4 Bowls
+C 0xD4AB 0: parada
+C 0xD4AE 1: con Bowls dentro
+C 0xD4B1 2: Bowls sale saltando
+C 0xD4B8 aun no
+C 0xD4C3 a la misma altura?
+C 0xD4C6 no
+C 0xD4C8 la X de Bowls...
+C 0xD4CE a menos de 32?
+C 0xD4D0 no
+C 0xD4D2 tocado?
+C 0xD4DB si: no sube
+C 0xD4E1 la ficha de Bowls libre
+C 0xD4F3 la segunda mitad, 24 mas alla...
+C 0xD4FB ...o menos
+C 0xD503 la base de la primera
+C 0xD509 la segunda ficha
+C 0xD50E la base de la segunda
+C 0xD514 recien entrada en la sala?
+C 0xD522 lo pulsado
+C 0xD523 arriba?
+C 0xD525 si: sale
+C 0xD527 dx = 0
+C 0xD528 derecha?
+C 0xD52A no
+C 0xD52C 4
+C 0xD532 izquierda?
+C 0xD534 no
+C 0xD536 -4
+C 0xD548 X = 0x22, la vecina 1
+C 0xD54F X = 0xC6, la vecina 0
+C 0xD55F la X
+C 0xD565 no es la 39
+C 0xD584 Bowls 8 mas alla
+C 0xD589 tipo 0...
+C 0xD58A ...: Bowls otra vez
+C 0xD58D sin sitio en el bufer
+C 0xD590 Y = 0x70
+C 0xD597 las banderas de la vagoneta con saltando
+C 0xD59F el dx de la vagoneta
+C 0xD5A2 dy = -8: salta
+C 0xD5B4 a la derecha
+C 0xD5B6 bit 7: a la izquierda
+C 0xD5BB ya esta
+C 0xD5BF ya colocado?
+C 0xD5C1 si
+C 0xD5C3 colocado
+C 0xD5CD el pozo en el bufer...
+C 0xD5D1 ...y en la VRAM
+C 0xD5D8 la sala
+C 0xD5D9 la 2?
+C 0xD5DB no
+C 0xD5DD en la 2, mas abajo
+C 0xD5E8 el ascensor mas arriba?
+C 0xD5ED si: nada
+C 0xD5EE en esta sala
+C 0xD5F0 por abajo, entero
+C 0xD5F5 lo que falta
+C 0xD5F6 nada
+C 0xD5F7 B filas
+C 0xD5FD el color 3...
+C 0xD5FF ...a la VRAM
+C 0xD605 B veces
+C 0xD60A 32 bytes por fila
+C 0xD60D el cable en el bufer
+C 0xD60F la fila de abajo
+C 0xD610 B veces
+C 0xD612 ya esta
+C 0xD619 el pozo
+C 0xD61C la base del dibujo del ascensor
+C 0xD629 en B
+C 0xD62D se mueve?
+C 0xD634 esta en esta sala?
+C 0xD635 no
+C 0xD642 su dibujo
+C 0xD647 DE = el bufer
+C 0xD64E igual: nada
+C 0xD64F la diferencia
+C 0xD650 ha bajado: el cable
+C 0xD652 ha subido...
+C 0xD655 una fila arriba
+C 0xD659 se borra
+C 0xD65B B veces
+C 0xD65D ya esta
+C 0xD65E se guardan
+C 0xD660 el siguiente
+C 0xD661 la linea del caracter...
+C 0xD664 ...dentro del caracter: ya esta
+C 0xD66E al caracter de abajo
+C 0xD672 pasado el final de la VRAM de patrones?
+C 0xD675 rst 0x20: DCOMPR (HL con DE)
+C 0xD676 no
+C 0xD678 si: vuelta atras
+C 0xD67E se recuperan
+C 0xD680 ya esta
+C 0xD681 1: sube
+C 0xD685 no: baja
+C 0xD687 2 pixeles mas
+C 0xD68C pasado 0xB6?
+C 0xD68E no
+C 0xD690 Bowls en la sala?
+C 0xD695 la altura nueva
+C 0xD69E la sala de arriba...
+C 0xD69F ...5 mas (el ascensor va de 5 en 5)
+C 0xD6A5 ya esta
+C 0xD6A6 la altura
+C 0xD6A7 la sala
+C 0xD6A8 la 12?
+C 0xD6AA no
+C 0xD6AC llega abajo del todo (0x58)?
+C 0xD6AE no
+C 0xD6B2 el bit 1...
+C 0xD6B3 ...cambia
+C 0xD6B6 ya esta
+C 0xD6B7 2 pixeles menos
+C 0xD6BC sin pasar de 0
+C 0xD6BE abajo del todo de la sala de arriba
+C 0xD6C3 la sala...
+C 0xD6C4 ...5 menos
+C 0xD6CA ya esta
+C 0xD6CB la altura
+C 0xD6CC la sala
+C 0xD6CD la 2?
+C 0xD6CF no
+C 0xD6D1 arriba del todo (0x60)?
+C 0xD6D3 no
+C 0xD6D4 se para
+C 0xD6D6 el objeto 4
+C 0xD6DB no lo lleva: no sube
+C 0xD6DC Bowls
+C 0xD6E0 su X...
+C 0xD6E6 ...a menos de 12?
+C 0xD6EA no
+C 0xD6EB su Y...
+C 0xD6F1 ...encima?
+C 0xD6F5 no
+C 0xD6F6 ya no cae
+C 0xD6FA va montado
+C 0xD6FE dy = 0
+# --- segunda pasada (5)
+C 0xD705 32 pixeles por encima del ascensor
+C 0xD707 se sale por arriba
+C 0xD709 la Y de Bowls
+C 0xD70C ya esta
+C 0xD70D Bowls...
+C 0xD710 ...a Y = 0x96 en la sala de arriba (vecina 2)
+C 0xD719 la sala
+C 0xD71A y el ascensor con el
+C 0xD720 0x00B6: nop y or (hl)
+C 0xD725 0xA62F: cpl y and (hl)
+C 0xD731 24 bytes, 2 filas
+C 0xD734 se guarda
+C 0xD735 la mascara
+C 0xD737 con el dibujo
+C 0xD739 el siguiente
+C 0xD73B 24 bytes
+C 0xD73D 6 de salto...
+C 0xD73F ...hasta la fila siguiente
+C 0xD741 una fila menos
+C 0xD742 sigue
+C 0xD744 ya esta
+C 0xD74F la combinacion
+C 0xD750 8 interruptores
+C 0xD752 se guarda
+C 0xD757 0x44: encendido
+C 0xD759 el bit de este
+C 0xD75D 0x42: apagado
+C 0xD768 el siguiente, 16 mas alla
+C 0xD76D 8
+C 0xD76F se guardan...
+C 0xD77A ya esta
+C 0xD77B Bowls
+C 0xD77F su Y...
+C 0xD782 ...arriba del todo (0x10)?
+C 0xD784 no
+C 0xD785 el primero en X = 0x50, bit 7
+C 0xD78B E = la combinacion
+C 0xD78F la X de Bowls...
+C 0xD792 ...delante de este?
+C 0xD795 no
+C 0xD797 ya pulsado?
+C 0xD799 si
+C 0xD79B pulsado ahora...
+C 0xD79D ...cambia su bit
+C 0xD79F el siguiente...
+C 0xD7A0 ...16 mas alla
+C 0xD7A3 el bit siguiente
+C 0xD7A5 los 8
+C 0xD7AF no todos
+C 0xD7B0 la X de Bowls...
+C 0xD7B3 ...delante del ultimo?
+C 0xD7B6 no
+C 0xD7BA las dos piezas?
+C 0xD7BC no: la partida se acaba
+C 0xD7C7 no esta delante: se suelta
+C 0xD7CB sigue
+C 0xD7D3 el dibujo 0x76 en la columna 5, fila 11...
+C 0xD7DB ...y el 0x77 en la columna 7
+C 0xD7EC 2x2
+C 0xD7F2 2 filas
+C 0xD7F4 el otro color
+C 0xD7F9 ya esta
+C 0xD7FA las ranuras
+C 0xD7FC se guardan
+C 0xD800 sin interrupciones
+C 0xD801 la RAM en la pagina 0
+C 0xD803 el bufer desde 0x4040
+C 0xD806 a 0x0000
+C 0xD809 0x80 bytes
+C 0xD80C la cuenta
+C 0xD80D el color
+C 0xD811 8 veces
+C 0xD817 la cuenta
+C 0xD818 el siguiente
+C 0xD819 uno menos
+C 0xD81C sigue
+C 0xD81E de 0x0000...
+C 0xD821 ...0x400 bytes...
+C 0xD824 ...a la VRAM 0x2600
+C 0xD827 por los puertos
+C 0xD82A las ranuras de antes
+C 0xD82D interrupciones
+C 0xD82E ya esta
+C 0xD830 las ranuras
+C 0xD832 se guardan
+C 0xD836 la RAM en la pagina 0
+C 0xD83B la lista de rectangulos del cuadro (0xD9FB)
+C 0xD83E la primera ficha
+C 0xD845 0xFF: fin
+C 0xD847 no
+C 0xD849 las ranuras de antes
+C 0xD84C interrupciones
+C 0xD84D ya esta
+C 0xD84E libre?
+C 0xD850 no
+C 0xD855 sigue
+C 0xD85A el ascensor (23)?
+C 0xD85C no
+C 0xD861 sigue
+C 0xD866 tiene sitio?
+C 0xD86A la siguiente
+C 0xD86F sigue
+C 0xD874 la lista
+C 0xD877 el tipo
+C 0xD878 1: rectangulo ocupado
+C 0xD87C el tipo
+C 0xD883 no es Bowls
+C 0xD885 2 y 2
+C 0xD88C no es la vagoneta
+C 0xD88E 4 y 1
+C 0xD895 no es el 22
+C 0xD897 2 y 2
+C 0xD89F 1 y 1
+C 0xD8A1 el margen en X...
+C 0xD8A5 ...y en Y
+C 0xD8AF la X del rectangulo...
+C 0xD8B3 ...y la Y
+C 0xD8B7 Y x 32 + X / 8 ...
+C 0xD8C3 + 0x4280
+C 0xD8C7 el alto...
+C 0xD8D3 C = filas
+C 0xD8D4 el ancho...
+C 0xD8DD B = bytes
+C 0xD8DE a 0x0800, la RAM de la pagina 0
+C 0xD8E1 se guardan
+C 0xD8E3 el byte...
+C 0xD8E4 ...a la RAM de paso
+C 0xD8E7 B bytes
+C 0xD8EC la fila siguiente del bufer
+C 0xD8F1 una menos
+C 0xD8F2 sigue
+C 0xD8F7 ya esta
+C 0xD8F8 el margen...
+C 0xD8FB ...en pixeles
+C 0xD902 la X cabe con el margen?
+C 0xD903 si
+C 0xD905 no: desde 0
+C 0xD906 la X del rectangulo
+C 0xD909 ya esta
+C 0xD90D el ancho en pixeles...
+C 0xD910 ...con el margen
+C 0xD912 lo maximo: 0xFF menos eso
+C 0xD919 mas a la derecha?
+C 0xD91A no
+C 0xD91C si: el maximo
+C 0xD91E menos el margen
+C 0xD928 al borde del caracter
+C 0xD92C el margen en Y...
+C 0xD936 la Y cabe?
+C 0xD937 si
+C 0xD939 no: desde 0
+C 0xD93A la Y del rectangulo
+C 0xD93D ya esta
+C 0xD941 el alto en pixeles...
+C 0xD944 ...con el margen
+C 0xD946 la zona de juego mide 0xA0
+C 0xD94D mas abajo?
+C 0xD94E no
+C 0xD950 si: el maximo
+C 0xD952 menos el margen
+C 0xD95C al borde del caracter
+C 0xD960 el alto...
+C 0xD967 ...con el margen
+C 0xD968 B
+C 0xD969 el ancho...
+C 0xD970 ...con el margen
+C 0xD971 en 0xD9F3
+C 0xD974 de 0x0800 (lo copiado)...
+C 0xD977 ...a 0x1000, en el orden de SCREEN 2
+C 0xD97E cada fila de caracteres
+C 0xD980 8 lineas
+C 0xD984 el ancho
+C 0xD988 el byte...
+C 0xD989 ...a su sitio
+C 0xD98A 8 mas alla: el caracter de al lado
+C 0xD992 el siguiente
+C 0xD993 todo el ancho
+C 0xD996 la linea siguiente
+C 0xD998 8 lineas
+C 0xD99F todas las filas
+C 0xD9A6 cada fila de caracteres...
+C 0xD9A7 ...ancho x 8 bytes...
+C 0xD9B0 ...a la VRAM
+C 0xD9B4 la fila siguiente (256 bytes)
+C 0xD9B6 sigue
+C 0xD9B8 ya esta
+C 0xD9B9 el ancho...
+C 0xD9BC ...x 8
+C 0xD9C7 ya esta
+C 0xD9C8 la Y...
+C 0xD9CB ...+ 0x20 (la zona de juego empieza en la fila 4)
+C 0xD9CE ...entre 8: la fila
+C 0xD9D4 la X
+C 0xD9D8 ya esta
+C 0xD9D9 la lista
+C 0xD9DC lo apuntado
+C 0xD9DE habia rectangulo?
+C 0xD9DF no
+C 0xD9E1 si: se quita...
+C 0xD9E5 su tipo
+C 0xD9EA se vuelca con el margen de ese tipo (para borrarlo)
+C 0xD9ED ya esta
+C 0xD9EE se salta
+C 0xD9F2 ya esta

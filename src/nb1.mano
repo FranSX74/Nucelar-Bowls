@@ -1,0 +1,7 @@
+B 0xCF6C ===== EL ARRANQUE DE NB1 (BLOAD"cas:",R) =====
+L 0xCF6C pantalla_carga  Los 0x3800 bytes de la pantalla de carga, de 0x9088 a la VRAM 0 (LDIRVM): patrones, nombres y colores
+C 0xCF6C desde donde la deja el BLOAD
+C 0xCF6F 0x3800 bytes: de 0x0000 a 0x37FF de la VRAM
+C 0xCF72 a la VRAM 0
+C 0xCF75 LDIRVM
+C 0xCF78 vuelta al BASIC (linea 60)

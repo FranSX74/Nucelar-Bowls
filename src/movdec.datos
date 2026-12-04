@@ -1,0 +1,197 @@
+# Generado por tools/datos.py desde la estructura de los datos: no tocar a mano.
+D 0x5BD0 0x5CF0 sprites_tipo_1  Los 4 cuadros del tipo 1 (rombo), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel; el primer byte del fichero no llega aqui (el lddr de NB4 copia uno menos) y queda el 0x49D0 de MOVDEC
+F 0x5BD0 3
+D 0x5CF0 0x5E10 sprites_tipo_2  Los 4 cuadros del tipo 2 (robot con antena), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x5CF0 3
+D 0x5E10 0x5F78 sprites_tipo_3  Los 5 cuadros del tipo 3 (conejo), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x5E10 3
+D 0x5F78 0x6098 sprites_tipo_4  Los 4 cuadros del tipo 4 (cara), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x5F78 3
+D 0x6098 0x61B8 sprites_tipo_5  Los 4 cuadros del tipo 5 (robot con antorcha), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6098 3
+D 0x61B8 0x6248 sprites_tipo_6  Los 2 cuadros del tipo 6 (piedra), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x61B8 3
+D 0x6248 0x6348 sprites_tipo_7  Los 4 cuadros del tipo 7 (gusano), de 16x32 pixeles: 2 bytes por fila, 1 bit por pixel
+F 0x6248 2
+D 0x6348 0x6588 sprites_tipo_8  Los 8 cuadros del tipo 8 (planta), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6348 3
+D 0x6588 0x66A8 sprites_tipo_10  Los 4 cuadros del tipo 10 (rana), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6588 3
+D 0x66A8 0x6768 sprites_tipo_11  Los 4 cuadros del tipo 11 (seta), de 16x24 pixeles: 2 bytes por fila, 1 bit por pixel
+F 0x66A8 2
+D 0x6768 0x6828 sprites_tipo_12  Los 4 cuadros del tipo 12 (platillo), de 24x16 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6768 3
+D 0x6828 0x68B8 sprites_tipo_13  Los 3 cuadros del tipo 13 (platillo pequeno), de 24x16 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6828 3
+D 0x68B8 0x6978 sprites_tipo_14  Los 4 cuadros del tipo 14 (erizo), de 16x24 pixeles: 2 bytes por fila, 1 bit por pixel
+F 0x68B8 2
+D 0x6978 0x6A38 sprites_tipo_15  Los 4 cuadros del tipo 15 (murcielago), de 24x16 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6978 3
+D 0x6A38 0x6AF8 sprites_tipo_16  Los 4 cuadros del tipo 16 (pulpo), de 24x16 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6A38 3
+D 0x6AF8 0x6CA8 sprites_tipo_17  Los 6 cuadros del tipo 17 (capsula), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6AF8 3
+D 0x6CA8 0x6E58 sprites_tipo_18  Los 6 cuadros del tipo 18 (chispa), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6CA8 3
+D 0x6E58 0x6F78 sprites_tipo_20  Los 4 cuadros del tipo 20 (carrito), de 24x24 pixeles: 3 bytes por fila, 1 bit por pixel
+F 0x6E58 3
+D 0x6F78 0x7038 sprites_vagoneta  La vagoneta (tipo 27, 0xD4A4): sus dos cuadros de 24x32, la parte de delante (la de detras va en 0x72D8)
+F 0x6F78 3
+D 0x7038 0x7058 sprite_tipo_22  El tipo 22 (0xD44F): un cuadro de 16x16 (base 0x7018)
+F 0x7038 2
+D 0x7058 0x7068 sprite_disparo  El disparo (tipo 24, 0xD1D4): un cuadro de 16x8 (base 0x7048)
+F 0x7058 2
+D 0x7068 0x7098 sprite_ascensor  El ascensor (tipo 23, 0xD5BC): un cuadro de 16x24 (base 0x7038)
+F 0x7068 2
+D 0x7098 0x72D8 sprites_bowls  Bowls (tipo 0, 0xC8C5): 9 cuadros de 16x32 (base 0x7058); 0-5 andar, 6-8 la muerte
+F 0x7098 2
+D 0x72D8 0x7338 sprite_vagoneta_2  La parte de detras de la vagoneta (24x32, base 0x7278, 0xD50E)
+F 0x72D8 3
+D 0x7338 0x7458 tabla_dibujos  144 punteros a los dibujos de las salas y del marcador (0xC680, 0xCE0B); el ultimo es 0x0000
+F 0x7338 w8
+D 0x7458 0x74C6 dibujo_0  El dibujo 0: 3 de ancho por 4 de alto en caracteres, 96 bytes de dibujo y 12 de color
+D 0x74C6 0x74FE dibujo_1  El dibujo 1: 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0x74FE 0x7521 dibujo_2  El dibujo 2: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x7521 0x758F dibujo_3  El dibujo 3: 3 de ancho por 4 de alto en caracteres, 96 bytes de dibujo y 12 de color
+D 0x758F 0x75E2 dibujo_4  El dibujo 4: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0x75E2 0x7608 dibujo_5  El dibujo 5: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x7608 0x7640 dibujo_6  El dibujo 6: 2 de ancho por 3 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0x7640 0x7666 dibujo_7  El dibujo 7: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x7666 0x768C dibujo_8  El dibujo 8: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x768C 0x76DF dibujo_9  El dibujo 9: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0x76DF 0x774D dibujo_10  El dibujo 10: 4 de ancho por 3 de alto en caracteres, 96 bytes de dibujo y 12 de color
+D 0x774D 0x7773 dibujo_11  El dibujo 11: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x7773 0x7817 dibujo_12  El dibujo 12: 9 de ancho por 2 de alto en caracteres, 144 bytes de dibujo y 18 de color
+D 0x7817 0x786A dibujo_13  El dibujo 13: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0x786A 0x7890 dibujo_14  El dibujo 14: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x7890 0x78D3 dibujo_15  El dibujo 15: 4 de ancho por 2 de alto en caracteres, 64 bytes de dibujo y un color para todo (bit 7)
+D 0x78D3 0x7926 dibujo_16  El dibujo 16: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0x7926 0x7970 dibujo_17  El dibujo 17: 4 de ancho por 2 de alto en caracteres, 64 bytes de dibujo y 8 de color
+D 0x7970 0x79B3 dibujo_18  El dibujo 18: 4 de ancho por 2 de alto en caracteres, 64 bytes de dibujo y un color para todo (bit 7)
+D 0x79B3 0x7A8D dibujo_19  El dibujo 19: 6 de ancho por 4 de alto en caracteres, 192 bytes de dibujo y 24 de color
+D 0x7A8D 0x7AB8 dibujo_20  El dibujo 20: 1 de ancho por 5 de alto en caracteres, 40 bytes de dibujo y un color para todo (bit 7)
+D 0x7AB8 0x7ADB dibujo_21  El dibujo 21: 1 de ancho por 4 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x7ADB 0x7AF6 dibujo_22  El dibujo 22: 1 de ancho por 3 de alto en caracteres, 24 bytes de dibujo y un color para todo (bit 7)
+D 0x7AF6 0x7B09 dibujo_23  El dibujo 23: 1 de ancho por 2 de alto en caracteres, 16 bytes de dibujo y un color para todo (bit 7)
+D 0x7B09 0x7B14 dibujo_24  El dibujo 24: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x7B14 0x7B1F dibujo_25  El dibujo 25: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x7B1F 0x7B2A dibujo_26  El dibujo 26: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x7B2A 0x7B35 dibujo_27  El dibujo 27: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x7B35 0x7B40 dibujo_28  El dibujo 28: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x7B40 0x7B4B dibujo_29  El dibujo 29: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x7B4B 0x7BB9 dibujo_30  El dibujo 30: 3 de ancho por 4 de alto en caracteres, 96 bytes de dibujo y 12 de color
+D 0x7BB9 0x7C5D dibujo_31  El dibujo 31: 3 de ancho por 6 de alto en caracteres, 144 bytes de dibujo y 18 de color
+D 0x7C5D 0x7D13 dibujo_32  El dibujo 32: 4 de ancho por 5 de alto en caracteres, 160 bytes de dibujo y 20 de color
+D 0x7D13 0x7E23 dibujo_33  El dibujo 33: 6 de ancho por 5 de alto en caracteres, 240 bytes de dibujo y 30 de color
+D 0x7E23 0x7E76 dibujo_34  El dibujo 34: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0x7E76 0x7EA9 dibujo_35  El dibujo 35: 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y un color para todo (bit 7)
+D 0x7EA9 0x7EE1 dibujo_36  El dibujo 36: 2 de ancho por 3 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0x7EE1 0x7F04 dibujo_37  El dibujo 37: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x7F04 0x7F60 dibujo_38  El dibujo 38: 2 de ancho por 5 de alto en caracteres, 80 bytes de dibujo y 10 de color
+D 0x7F60 0x7FBC dibujo_39  El dibujo 39: 2 de ancho por 5 de alto en caracteres, 80 bytes de dibujo y 10 de color
+D 0x7FBC 0x80CC dibujo_40  El dibujo 40: 5 de ancho por 6 de alto en caracteres, 240 bytes de dibujo y 30 de color
+D 0x80CC 0x81BF dibujo_41  El dibujo 41: 5 de ancho por 6 de alto en caracteres, 240 bytes de dibujo y un color para todo (bit 7)
+D 0x81BF 0x81E2 dibujo_42  El dibujo 42: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x81E2 0x8235 dibujo_43  El dibujo 43: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0x8235 0x8288 dibujo_44  El dibujo 44: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0x8288 0x82BB dibujo_45  El dibujo 45: 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y un color para todo (bit 7)
+D 0x82BB 0x82DE dibujo_46  El dibujo 46: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x82DE 0x8316 dibujo_47  El dibujo 47: 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0x8316 0x8361 dibujo_48  El dibujo 48: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y un color para todo (bit 7)
+D 0x8361 0x83A4 dibujo_49  El dibujo 49: 2 de ancho por 4 de alto en caracteres, 64 bytes de dibujo y un color para todo (bit 7)
+D 0x83A4 0x8447 dibujo_50  El dibujo 50: 4 de ancho por 5 de alto en caracteres, 160 bytes de dibujo y un color para todo (bit 7)
+D 0x8447 0x8491 dibujo_51  El dibujo 51: 2 de ancho por 4 de alto en caracteres, 64 bytes de dibujo y 8 de color
+D 0x8491 0x84DC dibujo_52  El dibujo 52: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y un color para todo (bit 7)
+D 0x84DC 0x84FF dibujo_53  El dibujo 53: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x84FF 0x8522 dibujo_54  El dibujo 54: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x8522 0x8565 dibujo_55  El dibujo 55: 4 de ancho por 2 de alto en caracteres, 64 bytes de dibujo y un color para todo (bit 7)
+D 0x8565 0x8568 dibujo_56  El dibujo 56: compuesto: el dibujo 55 y una lista de (desplazamiento, dibujo)
+D 0x8568 0x858B dibujo_57  El dibujo 57: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x858B 0x85B1 dibujo_58  El dibujo 58: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x85B1 0x85D4 dibujo_59  El dibujo 59: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x85D4 0x85F7 dibujo_60  El dibujo 60: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x85F7 0x861A dibujo_61  El dibujo 61: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x861A 0x863D dibujo_62  El dibujo 62: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x863D 0x8660 dibujo_63  El dibujo 63: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x8660 0x8683 dibujo_64  El dibujo 64: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x8683 0x86A6 dibujo_65  El dibujo 65: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x86A6 0x86C9 dibujo_66  El dibujo 66: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x86C9 0x86EC dibujo_67  El dibujo 67: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x86EC 0x870F dibujo_68  El dibujo 68: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x870F 0x8732 dibujo_69  El dibujo 69: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x8732 0x8775 dibujo_70  El dibujo 70: 4 de ancho por 2 de alto en caracteres, 64 bytes de dibujo y un color para todo (bit 7)
+D 0x8775 0x87B8 dibujo_71  El dibujo 71: 4 de ancho por 2 de alto en caracteres, 64 bytes de dibujo y un color para todo (bit 7)
+D 0x87BF 0x87E2 dibujo_72  El dibujo 72: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x87E2 0x8805 dibujo_73  El dibujo 73: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x8805 0x8828 dibujo_74  El dibujo 74: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x8828 0x884B dibujo_75  El dibujo 75: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x884B 0x886E dibujo_76  El dibujo 76: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x886E 0x8894 dibujo_77  El dibujo 77: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x8894 0x88BA dibujo_78  El dibujo 78: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x88BA 0x8904 dibujo_79  El dibujo 79: 2 de ancho por 4 de alto en caracteres, 64 bytes de dibujo y 8 de color
+D 0x8904 0x894E dibujo_80  El dibujo 80: 2 de ancho por 4 de alto en caracteres, 64 bytes de dibujo y 8 de color
+D 0x894E 0x8974 dibujo_81  El dibujo 81: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x8974 0x899A dibujo_82  El dibujo 82: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x899A 0x89C0 dibujo_83  El dibujo 83: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x89C0 0x8A13 dibujo_84  El dibujo 84: 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0x8A13 0x8B8F dibujo_85  El dibujo 85: 7 de ancho por 6 de alto en caracteres, 336 bytes de dibujo y 42 de color
+D 0x8B8F 0x8BA2 dibujo_86  El dibujo 86: 2 de ancho por 1 de alto en caracteres, 16 bytes de dibujo y un color para todo (bit 7)
+D 0x8BA2 0x8BD5 dibujo_87  El dibujo 87: 2 de ancho por 3 de alto en caracteres, 48 bytes de dibujo y un color para todo (bit 7)
+D 0x8BDA 0x8BED dibujo_88  El dibujo 88: 2 de ancho por 1 de alto en caracteres, 16 bytes de dibujo y un color para todo (bit 7)
+D 0x8BEE 0x8C11 dibujo_89  El dibujo 89: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x8C11 0x8C5B dibujo_90  El dibujo 90: 4 de ancho por 2 de alto en caracteres, 64 bytes de dibujo y 8 de color
+D 0x8C5B 0x8C86 dibujo_91  El dibujo 91: 5 de ancho por 1 de alto en caracteres, 40 bytes de dibujo y un color para todo (bit 7)
+D 0x8C86 0x8CF4 dibujo_92  El dibujo 92: 6 de ancho por 2 de alto en caracteres, 96 bytes de dibujo y 12 de color
+D 0x8CF4 0x8D07 dibujo_93  El dibujo 93: 2 de ancho por 1 de alto en caracteres, 16 bytes de dibujo y un color para todo (bit 7)
+D 0x8D07 0x8D22 dibujo_94  El dibujo 94: 3 de ancho por 1 de alto en caracteres, 24 bytes de dibujo y un color para todo (bit 7)
+D 0x8D22 0x8D35 dibujo_95  El dibujo 95: 1 de ancho por 2 de alto en caracteres, 16 bytes de dibujo y un color para todo (bit 7)
+D 0x8D35 0x8D7F dibujo_96  El dibujo 96: 4 de ancho por 2 de alto en caracteres, 64 bytes de dibujo y 8 de color
+D 0x8D7F 0x8DA5 dibujo_97  El dibujo 97: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x8DA5 0x8DCB dibujo_98  El dibujo 98: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x8DCB 0x8EED dibujo_99  El dibujo 99: 8 de ancho por 4 de alto en caracteres, 256 bytes de dibujo y 32 de color
+D 0x8EED 0x8F13 dibujo_100  El dibujo 100: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0x8F13 0x8FD6 dibujo_101  El dibujo 101: 8 de ancho por 3 de alto en caracteres, 192 bytes de dibujo y un color para todo (bit 7)
+D 0x8FD6 0x9051 dibujo_102  El dibujo 102: 15 de ancho por 1 de alto en caracteres, 120 bytes de dibujo y un color para todo (bit 7)
+D 0x9051 0x9094 dibujo_103  El dibujo 103: 8 de ancho por 1 de alto en caracteres, 64 bytes de dibujo y un color para todo (bit 7)
+D 0x9094 0x9157 dibujo_104  El dibujo 104: 6 de ancho por 4 de alto en caracteres, 192 bytes de dibujo y un color para todo (bit 7)
+D 0x9157 0x918A dibujo_105  El dibujo 105: 6 de ancho por 1 de alto en caracteres, 48 bytes de dibujo y un color para todo (bit 7)
+D 0x918A 0x9195 dibujo_106  El dibujo 106: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x9195 0x91A0 dibujo_107  El dibujo 107: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x91A0 0x91AB dibujo_108  El dibujo 108: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x91AB 0x91B6 dibujo_109  El dibujo 109: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x91B6 0x91C1 dibujo_110  El dibujo 110: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x91C1 0x91CC dibujo_111  El dibujo 111: 1 de ancho por 1 de alto en caracteres, 8 bytes de dibujo y un color para todo (bit 7)
+D 0x91CC 0x92DC dibujo_112  El dibujo 112: 5 de ancho por 6 de alto en caracteres, 240 bytes de dibujo y 30 de color
+D 0x92DC 0x9422 dibujo_113  El dibujo 113: 6 de ancho por 6 de alto en caracteres, 288 bytes de dibujo y 36 de color
+D 0x9422 0x94B4 dibujo_114  El dibujo 114: 4 de ancho por 4 de alto en caracteres, 128 bytes de dibujo y 16 de color
+D 0x94B4 0x94D7 dibujo_115  El dibujo 115: 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0x94D7 0x96D1 dibujo_116  El dibujo 116: 8 de ancho por 7 de alto en caracteres, 448 bytes de dibujo y 56 de color
+D 0x96D1 0x96D4 dibujo_117  El dibujo 117: compuesto: el dibujo 116 y una lista de (desplazamiento, dibujo)
+D 0x96D4 0x9777 dibujo_118  El dibujo 118: 10 de ancho por 2 de alto en caracteres, 160 bytes de dibujo y un color para todo (bit 7)
+D 0x9777 0x99AA dibujo_119  El dibujo 119: 10 de ancho por 7 de alto en caracteres, 560 bytes de dibujo y un color para todo (bit 7)
+D 0x99AA 0x9F4C dibujo_120  El dibujo 120: 20 de ancho por 8 de alto en caracteres, 1280 bytes de dibujo y 160 de color
+D 0x9F4C 0x9FDE dibujo_121  El dibujo 121: 4 de ancho por 4 de alto en caracteres, 128 bytes de dibujo y 16 de color
+D 0x9FDE 0x9FF9 dibujo_122  El dibujo 122: 3 de ancho por 1 de alto en caracteres, 24 bytes de dibujo y un color para todo (bit 7)
+D 0x9FF9 0xA433 dibujo_123  El dibujo 123: 15 de ancho por 8 de alto en caracteres, 960 bytes de dibujo y 120 de color
+D 0xA433 0xA46B dibujo_124  El dibujo 124 (en el marcador: objeto 0): 2 de ancho por 3 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0xA46B 0xA4A3 dibujo_125  El dibujo 125 (en el marcador: objeto 1): 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0xA4A3 0xA4C9 dibujo_126  El dibujo 126 (en el marcador: objeto 2): 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0xA4C9 0xA501 dibujo_127  El dibujo 127 (en el marcador: objeto 3): 2 de ancho por 3 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0xA501 0xA539 dibujo_128  El dibujo 128 (en el marcador: objeto 4): 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0xA539 0xA56C dibujo_129  El dibujo 129 (en el marcador: objeto 5): 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y un color para todo (bit 7)
+D 0xA56C 0xA5BF dibujo_130  El dibujo 130 (en el marcador: objeto 6): 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0xA5BF 0xA612 dibujo_131  El dibujo 131 (en el marcador: objeto 7): 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y 9 de color
+D 0xA612 0xA645 dibujo_132  El dibujo 132 (en el marcador: objeto 8): 2 de ancho por 3 de alto en caracteres, 48 bytes de dibujo y un color para todo (bit 7)
+D 0xA645 0xA67D dibujo_133  El dibujo 133 (en el marcador: objeto 9): 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0xA67D 0xA6A3 dibujo_134  El dibujo 134 (en el marcador: objeto 10): 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y 4 de color
+D 0xA6A3 0xA6DB dibujo_135  El dibujo 135 (en el marcador: objeto 11): 2 de ancho por 3 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0xA6DB 0xA713 dibujo_136  El dibujo 136 (en el marcador: objeto 12): 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y 6 de color
+D 0xA713 0xA746 dibujo_137  El dibujo 137 (en el marcador: objeto 13): 3 de ancho por 2 de alto en caracteres, 48 bytes de dibujo y un color para todo (bit 7)
+D 0xA746 0xA769 dibujo_138  El dibujo 138 (en el marcador: objeto 14): 2 de ancho por 2 de alto en caracteres, 32 bytes de dibujo y un color para todo (bit 7)
+D 0xA769 0xA784 dibujo_139  El dibujo 139 (en el marcador: objeto 15): 1 de ancho por 3 de alto en caracteres, 24 bytes de dibujo y un color para todo (bit 7)
+D 0xA784 0xA7CF dibujo_140  El dibujo 140 (en el marcador: objeto 16): 3 de ancho por 3 de alto en caracteres, 72 bytes de dibujo y un color para todo (bit 7)
+D 0xA7CF 0xA802 dibujo_141  El dibujo 141 (en el marcador: objeto 17): 2 de ancho por 3 de alto en caracteres, 48 bytes de dibujo y un color para todo (bit 7)
+D 0xA802 0xA88B dibujo_142  El dibujo 142 (en el marcador: objeto 18): 5 de ancho por 3 de alto en caracteres, 120 bytes de dibujo y 15 de color
+D 0x87B8 0x87BF suelto_87B8  Bytes entre dos dibujos que ninguno usa
+D 0x8BD5 0x8BDA suelto_8BD5  Bytes entre dos dibujos que ninguno usa
+D 0x8BED 0x8BEE suelto_8BED  Bytes entre dos dibujos que ninguno usa
