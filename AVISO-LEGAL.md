@@ -15,8 +15,15 @@ Los ficheros `src/*.asm` son el desensamblado comentado de los ocho ficheros de 
 cargador en BASIC (`src/cargador.bas`). Se publican para la
 **preservacion, el estudio y la documentacion** de un titulo que es parte de la historia del software del MSX.
 
-La cinta (`.tsx`) no se distribuye aqui. Quien quiera volver a montar los listados tiene que poner la
+La cinta original (`.tsx`) no se distribuye aqui. Quien quiera volver a montar los listados tiene que poner la
 suya, y el `Makefile` comprueba su huella antes de hacer nada.
+
+## La version mejorada
+
+`mejoras/` monta una version modificada del juego a partir de los listados. Los
+[Releases](../../releases) de este repositorio llevan esa version ya montada, en cinta (CAS y TSX) y en ROM. Es
+una obra derivada del juego: los derechos del juego siguen siendo de sus titulares, y la oferta de retirarla del
+apartado siguiente vale tambien para ella.
 
 ## En que se apoya
 

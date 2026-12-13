@@ -15,8 +15,15 @@ The files `src/*.asm` are the commented disassembly of the eight machine code fi
 loader (`src/cargador.bas`). They are published for the
 **preservation, study and documentation** of a title that is part of the history of MSX software.
 
-The tape (`.tsx`) is not distributed here. Whoever wants to rebuild the listings has to supply their own, and
-the `Makefile` checks its fingerprint before doing anything.
+The original tape (`.tsx`) is not distributed here. Whoever wants to rebuild the listings has to supply their
+own, and the `Makefile` checks its fingerprint before doing anything.
+
+## The improved version
+
+`mejoras/` builds a modified version of the game from the listings. The [Releases](../../releases) of this
+repository contain that version already built, as a tape (CAS and TSX) and as a ROM. It is a derived work of the
+game: the rights in the game stay with their holders, and the offer in the next section to take it down applies
+to it too.
 
 ## What it relies on
 
