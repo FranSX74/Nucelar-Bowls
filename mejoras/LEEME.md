@@ -46,7 +46,7 @@ repositorio. El juego es el mismo: mismas salas, mismos enemigos, mismas reglas.
   columna: antes las cortaba unos 3 cuadros seguidos y la música del menú perdía la mitad de los ticks.
 - **NUCELAR BOWLS.** En el camión del menú y en la chimenea de la pantalla de carga, la L y la E de NUCLEAR
   cambian de sitio.
-- **Versión en ROM.** Una MegaROM ASCII8 de 128 KB que arranca sola: la pantalla de carga y la voz, y en unos
+- **Versión en ROM.** Una MegaROM ASCII8 de 64 KB que arranca sola: la pantalla de carga y la voz, y en unos
   4 segundos el menú. Ver «La ROM».
 - **El rombo, con su primer byte.** NB4 no copiaba el primer byte de MOVDEC (0x5BD0, un pixel del primer cuadro
   del enemigo rombo), que se quedaba con lo que hubiera en la RAM. Ahora lo copia.
@@ -241,11 +241,14 @@ las canciones y al volver a empezar.
 
 ## La ROM
 
-`rom.py` monta una MegaROM ASCII8 de 128 KB. El banco 0 (0x4000-0x5FFF) es el arranque, `src/rom.asm`. Los
-bancos 1-9 llevan los datos y se leen por la ventana 0x6000-0x7FFF (registro 0x6800). El arranque hace lo mismo que
-la cinta, sin el BASIC:
+`rom.py` monta una MegaROM ASCII8 de 64 KB. El banco 0 (0x4000-0x5FFF) lleva el arranque (`src/rom.asm`), la voz
+y la pantalla de carga en ZX0. Los bancos 1-6 llevan los datos y se leen por la ventana 0x6000-0x7FFF (registro
+0x6800). El banco 7 queda libre. El arranque hace lo mismo que la cinta, sin el BASIC:
 
-1. COLOR 15,1,1, SCREEN 2 y la pantalla de carga de NB1 en la VRAM.
+1. COLOR 15,1,1, SCREEN 2 y la pantalla de carga de NB1 en la VRAM. La pantalla va en tres trozos ZX0 (patrones,
+   nombres y sprites, colores): 14.336 bytes ocupan 3.425. Cada trozo se descomprime en la RAM 0xC000 y pasa a la
+   VRAM. El descompresor es `src/dzx0_standard.asm`, de Einar Saukas (licencia en `src/LICENSE_ZX0.txt`). El
+   compresor es `zx0.py`: escribe el mismo formato y comprueba cada trozo al descomprimirlo.
 2. La voz de NB2, con el mismo bucle.
 3. El arte de Bowls en la VRAM 0x3800 y 0x1B80, como NBSPR.
 4. STINPR, MPDBPP, MOVDEC y la música en su sitio, y la RAM a cero, como NB4.
@@ -258,9 +261,11 @@ la RAM: se deja así. Si la ranura de la RAM está expandida, sus subranuras se 
 BASIC. En un turbo R pasa a Z80. H.TIMI queda en `ret`: si una disquetera ya se había enganchado, su RAM ya no está.
 
 Prueba en openMSX: al llegar al menú, la RAM es igual que con la cinta, salvo las variables de la música, el
-hueco del arranque (0xDA20-0xDBFF) y las del sistema. Llega al menú y a la partida en VG-8020, HB-10P,
-HX-10, V-20, CF-3300, Expert GPC-1, SVI-728, NMS 8245, HB-F1XD, FS-A1WSX y FS-A1GT (turbo R), con el tipo de ROM
-detectado por openMSX. No vale para el CX5M: tiene 32 KB de RAM, como para la cinta.
+hueco del arranque (0xDA20-0xDBFF) y las del sistema. Al saltar al juego (0xE980), la RAM y la VRAM de la ROM de
+64 KB son iguales que las de la de 128 KB anterior, salvo la pila libre y los contadores del sistema. En el Expert
+GPC-1, la de 128 KB dejaba mal 256 bytes de colores de la pantalla de carga (VRAM 0x3400-0x34FF); la de 64 KB no.
+Llega al menú y a la partida en VG-8020, HB-10P, HX-10, V-20, CF-3300, Expert GPC-1, SVI-728, NMS 8245, HB-F1XD,
+FS-A1WSX y FS-A1GT (turbo R), con el tipo de ROM detectado por openMSX. No vale para el CX5M: tiene 32 KB de RAM, como para la cinta.
 
 ## Trucos F4 y F5
 

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Nuclear Bowls mejorado en ROM: una MegaROM ASCII8 de 128 KB que arranca sola, sin cinta.
+"""Nuclear Bowls mejorado en ROM: una MegaROM ASCII8 de 64 KB que arranca sola, sin cinta.
 Uso: rom.py [trucos]   (despues de build.py [trucos]) -> mejoras/out/NuclearBowls_mejorado.rom (o _trucos.rom)
-El banco 0 es el arranque (src/rom.asm, con sjasmplus). Los datos van en los bancos 1 y siguientes: la pantalla de
-carga (NB1), el arte de Bowls (lo que llevaba NBSPR), STINPR, MPDBPP, MOVDEC y la musica, como los deja NB4."""
+El banco 0 es el arranque (src/rom.asm, con sjasmplus) y la pantalla de carga (NB1) en ZX0 (zx0.py). Los datos van
+en los bancos 1 y siguientes: el arte de Bowls (lo que llevaba NBSPR), STINPR, MPDBPP, MOVDEC y la musica, como los
+deja NB4."""
 import os, subprocess, sys
+import zx0
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TRUCOS = "trucos" in sys.argv[1:]
 OUT = os.path.join(AQUI, "out", "trucos") if TRUCOS else os.path.join(AQUI, "out")
 NOMBRE = "NuclearBowls_trucos" if TRUCOS else "NuclearBowls_mejorado"
-BANCO, TAM = 0x2000, 128 * 1024
+BANCO, TAM = 0x2000, 64 * 1024
+PANTALLA = ((0x0000, 0x1800), (0x1800, 0x2000), (0x2000, 0x3800))   # patrones, nombres y sprites, colores
 
 
 def lee(n, d=OUT):
@@ -36,13 +39,23 @@ def main():
         banco, dir_ = mete(b)
         return (banco, dir_, destino, len(b), tipo)
 
-    pantalla = [entrada(nb1[:0x3800], 0x0000, 1)]
+    # la pantalla de carga, en ZX0 en el banco 0: tres trozos, cada uno cabe en la RAM 0xC000-0xD7FF
+    with open(os.path.join(AQUI, "out", "rom_pantalla.inc"), "w") as f:
+        f.write("T_ZX:\n")
+        for k, (a, b) in enumerate(PANTALLA):
+            f.write("        dw ZX%d,0%04Xh,0%04Xh\n" % (k, a, b - a))
+        f.write("        dw 0\n")
+        for k, (a, b) in enumerate(PANTALLA):
+            c = zx0.comprime(nb1[a:b])
+            assert zx0.descomprime(c) == nb1[a:b]
+            open(os.path.join(AQUI, "out", "pantalla%d.zx0" % k), "wb").write(c)
+            f.write('ZX%d:    incbin "../out/pantalla%d.zx0"\n' % (k, k))
     resto = [entrada(img[:2048], 0x3800, 1), entrada(img[2048:], 0x1B80, 1),
              entrada(stinpr[:0x163F], 0xDC00, 0),      # NB4 copia 0x163F bytes
              entrada(mpdbpp, 0xA88B, 0), entrada(movdec, 0x5BD0, 0), entrada(musica, 0x1400, 0),
              (0xFF, 0, 0x0000, 0x1400, 0), (0xFF, 0, 0x3100, 0x5BD0 - 0x3100, 0)]
     with open(os.path.join(AQUI, "out", "rom_tabla.inc"), "w") as f:
-        for nombre, t in (("T_PANTALLA", pantalla), ("T_RESTO", resto)):
+        for nombre, t in (("T_RESTO", resto),):
             f.write(nombre + ":\n")
             for banco, dir_, destino, lon, tipo in t:
                 f.write("        db 0%02Xh\n        dw 0%04Xh,0%04Xh,0%04Xh\n        db %d\n" % (banco, dir_, destino, lon, tipo))

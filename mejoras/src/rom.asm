@@ -3,7 +3,8 @@
 ; Hace lo que hacia la cinta, sin el BASIC: la pantalla de carga y la voz (NB1, NB2), y cada modulo en su sitio,
 ; como lo dejaba NB4 (STINPR, MPDBPP, MOVDEC, la musica, el arte de Bowls en la VRAM y la RAM a cero). Despues
 ; salta al juego (0xE980) igual que NB4.
-; Los datos van en los bancos 1 y siguientes, que se ven por la ventana 0x6000-0x7FFF (registro 0x6800). rom.py los
+; La pantalla de carga va en el banco 0, en ZX0 (zx0.py): cada trozo se descomprime en la RAM 0xC000 y pasa a la
+; VRAM. Los datos van en los bancos 1 y siguientes, que se ven por la ventana 0x6000-0x7FFF (registro 0x6800). rom.py los
 ; pone y escribe out/rom_tabla.inc: cada trozo empieza en un multiplo de 256, y asi un trozo de 256 bytes nunca
 ; cruza la ventana.
 ; La RAM de las paginas 0 y 1 no se ve mientras el cartucho esta en la pagina 1: cada trozo pasa por un bufer de la
@@ -20,6 +21,7 @@ BANCO       equ 0DAF5h          ; el banco de la ventana (0xFF: ceros)
 N_TROZO     equ 0DAF6h          ; los bytes de este trozo
 TIPO        equ 0DAF8h          ; 0 a la RAM, 1 a la VRAM
 BUF         equ 0DB00h          ; el bufer (256 bytes)
+ZX_RAM      equ 0C000h          ; donde se descomprime cada trozo de la pantalla de carga (hasta 0xD7FF)
 
 INIT_ARTE   equ 0D8ECh          ; MPDBPP: las capas de color de Bowls, de la VRAM a la RAM 0x3100 (la llamaba NB4)
 JUEGO       equ 0E980h          ; STINPR: el arranque del juego
@@ -118,9 +120,23 @@ INICIO:
         call 0005Fh             ; CHGMOD
         di
         call 00041h             ; DISSCR
-        ld ix,T_PANTALLA
-        call TABLA
-        call 00044h             ; ENASCR
+        ld ix,T_ZX
+.zx:    ld l,(ix+0)             ; el trozo en ZX0 (0: no hay mas)
+        ld h,(ix+1)
+        ld a,h
+        or l
+        jr z,.zxfin
+        ld de,ZX_RAM
+        call dzx0_standard
+        ld e,(ix+2)             ; su sitio en la VRAM
+        ld d,(ix+3)
+        ld c,(ix+4)             ; y su longitud
+        ld b,(ix+5)
+        call RAM_VRAM
+        ld bc,6
+        add ix,bc
+        jr .zx
+.zxfin: call 00044h             ; ENASCR
 ; la voz (NB2): un bit por muestra, por el clic del PPI (CHGSND), con los mismos ciclos
         di
         ld hl,VOZ
@@ -244,8 +260,30 @@ A_VRAM:
         pop hl
         ret
 
+; RAM_VRAM: BC bytes desde ZX_RAM a la VRAM DE, por los puertos
+RAM_VRAM:
+        ld a,e
+        out (099h),a
+        ld a,d
+        and 03Fh
+        or 040h
+        out (099h),a
+        ld hl,ZX_RAM
+.byte:  ld a,(hl)
+        out (098h),a
+        inc hl
+        dec bc
+        ld a,b
+        or c
+        jr nz,.byte
+        ret
+
+        include "dzx0_standard.asm"
+
 VOZ:
         incbin "../out/rom_voz.bin"
+
+        include "../out/rom_pantalla.inc"
 
         include "../out/rom_tabla.inc"
 
