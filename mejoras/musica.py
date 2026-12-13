@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""La musica en PT3: el reproductor (src/pt3.asm, con sjasmplus) y las canciones de ../music, en una imagen de la
+RAM de la pagina 0 desde 0x1400 hasta 0x30FF (out/musica.bin, que NB3 deja en 0x1400). Lo demas de la pagina 0 lo usa el
+juego: 0x0000-0x13FF (los volcados a la VRAM), 0x1800-0x187F (VA_COPIA) y desde 0x3100 (el arte de Bowls). Las tablas
+del reproductor van en 0x2F00-0x30FF. La cancion 0 es la del menu (song4.pt3); despues, las de la partida (song1..song3),
+que suenan una detras de otra. La que no cabe en ningun hueco se deja fuera.
+Escribe tambien out/musica.inc (las entradas del reproductor)."""
+import os, re, subprocess, sys
+AQUI = os.path.dirname(os.path.abspath(__file__))
+MUS = os.path.join(AQUI, "..", "music")
+OUT = os.path.join(AQUI, "out")
+CANCIONES = ["song4.pt3", "song1.pt3", "song2.pt3", "song3.pt3"]   # la primera, la del menu (el usuario: song4)
+# la velocidad (cuadros por linea, byte 0x64 de la cabecera) que se cambia, por cancion. Vacia: cada una con la suya
+# (song4 se probo a 6 cuando el menu perdia ticks; con eso arreglado, el usuario la quiere a 7, la suya)
+VELOCIDAD = {}
+BASE, ORG, FIN = 0x1400, 0x1880, 0x3100
+HUECOS = [[0x1400, 0x1800], [None, 0x2F00]]   # el segundo, desde el final del reproductor
+
+def main():
+    r = subprocess.run(["sjasmplus", "--nologo", "--raw=" + os.path.join(OUT, "pt3.bin"), "--sym=" + os.path.join(OUT, "pt3.sym"),
+                        "pt3.asm"], cwd=os.path.join(AQUI, "src"), capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stdout + r.stderr)
+    sym = {m.group(1): int(m.group(2), 16) for m in re.finditer(r"^(\w+): EQU 0x([0-9A-F]+)", open(os.path.join(OUT, "pt3.sym")).read(), re.M)}
+    img = bytearray(FIN - BASE)
+    pt = open(os.path.join(OUT, "pt3.bin"), "rb").read()
+    img[ORG - BASE:ORG - BASE + len(pt)] = pt
+    HUECOS[1][0] = ORG + len(pt)
+    bases = []
+    for n in CANCIONES:
+        d = bytearray(open(os.path.join(MUS, n), "rb").read())
+        if n in VELOCIDAD:
+            d[0x64] = VELOCIDAD[n]
+        h = next((h for h in HUECOS if h[1] - h[0] >= len(d)), None)
+        if h is None:
+            if not bases:
+                sys.exit("musica: no cabe la del menu")
+            print("musica: %s (%d bytes) no cabe, queda fuera; libres: %s" % (n, len(d), [b - a for a, b in HUECOS]))
+            continue
+        img[h[0] - BASE:h[0] - BASE + len(d)] = d
+        bases.append(h[0])
+        h[0] += len(d)
+    assert len(bases) <= 7
+    for i, b in enumerate(bases):
+        a = sym["PT_LISTA"] - BASE + 2 * i
+        img[a:a + 2] = b.to_bytes(2, "little")
+    open(os.path.join(OUT, "musica.bin"), "wb").write(img)
+    with open(os.path.join(OUT, "musica.inc"), "w") as f:
+        for k in ("PT_START", "PT_FRAME", "PT_CALLA"):
+            f.write("%s\t\tequ 0%04Xh\n" % (k, sym[k]))
+    print("musica: reproductor %d bytes, %d canciones, libres: %s" % (len(pt), len(bases), [b - a for a, b in HUECOS]))
+    return bases
+
+if __name__ == "__main__":
+    main()

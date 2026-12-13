@@ -26,3 +26,8 @@ __pycache__/
 *.pyc
 .forja/
 *.omr
+
+# Nuclear Bowls mejorado: lo que se genera
+mejoras/out/
+mejoras/src/simbolos.inc
+__pycache__/

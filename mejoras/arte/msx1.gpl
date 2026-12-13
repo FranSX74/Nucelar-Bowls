@@ -1,0 +1,19 @@
+GIMP Palette
+Name: MSX1 (TMS9918)
+Columns: 8
+#
+  0   0   0	color 1
+ 33 200  66	color 2
+ 94 220 120	color 3
+ 84  85 237	color 4
+125 118 252	color 5
+212  82  77	color 6
+ 66 235 245	color 7
+252  85  84	color 8
+255 121 120	color 9
+212 193  84	color 10
+230 206 128	color 11
+ 33 176  59	color 12
+201  91 186	color 13
+204 204 204	color 14
+255 255 255	color 15

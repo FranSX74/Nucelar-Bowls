@@ -1,0 +1,52 @@
+== salida, semilla 1
+== salida, semilla 2
+== salida, semilla 3
+== salida, semilla 4
+vueltas 300, distintas 0; ciclos original 40895711, mejorado 44342293 (8.4 %); cuadros por vuelta 1.91 -> 2.07
+vuelta 286: vram 10 bytes distintos (['0xbfb', '0xbfc', '0xbfd', '0xbfe', '0xcf9']) ram []
+vueltas 300, distintas 1; ciclos original 46301814, mejorado 46006385 (-0.6 %); cuadros por vuelta 2.16 -> 2.15
+vueltas 300, distintas 0; ciclos original 43331496, mejorado 44343306 (2.3 %); cuadros por vuelta 2.02 -> 2.07
+vueltas 300, distintas 0; ciclos original 43761838, mejorado 44342295 (1.3 %); cuadros por vuelta 2.04 -> 2.07
+== sala 1
+vueltas 120, distintas 0; ciclos original 43300076, mejorado 24375428 (-43.7 %); cuadros por vuelta 5.06 -> 2.85
+== sala 10
+vuelta 42: vram 0 bytes distintos ([]) ram ['0xe919']
+vuelta 84: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 2; ciclos original 54174627, mejorado 29870773 (-44.9 %); cuadros por vuelta 6.33 -> 3.49
+== sala 12
+vuelta 75: vram 0 bytes distintos ([]) ram ['0xe919']
+vuelta 118: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 3; ciclos original 59947447, mejorado 27625072 (-53.9 %); cuadros por vuelta 7.00 -> 3.23
+== sala 16
+vueltas 120, distintas 0; ciclos original 17147541, mejorado 18655419 (8.8 %); cuadros por vuelta 2.00 -> 2.18
+== sala 20
+vuelta 33: vram 0 bytes distintos ([]) ram ['0xe919']
+vuelta 72: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 2; ciclos original 54574903, mejorado 24384899 (-55.3 %); cuadros por vuelta 6.37 -> 2.85
+== sala 25
+vuelta 37: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 1; ciclos original 43732673, mejorado 22887734 (-47.7 %); cuadros por vuelta 5.11 -> 2.67
+== sala 30
+vuelta 64: vram 0 bytes distintos ([]) ram ['0xe919']
+vuelta 102: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 3; ciclos original 52402896, mejorado 26309988 (-49.8 %); cuadros por vuelta 6.12 -> 3.07
+== sala 33
+vuelta 72: vram 0 bytes distintos ([]) ram ['0xe919']
+vuelta 104: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 3; ciclos original 58779265, mejorado 28197410 (-52.0 %); cuadros por vuelta 6.86 -> 3.29
+== sala 34
+vuelta 117: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 1; ciclos original 57136065, mejorado 22862325 (-60.0 %); cuadros por vuelta 6.67 -> 2.67
+== sala 39
+vuelta 60: vram 0 bytes distintos ([]) ram ['0xe919']
+vuelta 99: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 3; ciclos original 92970133, mejorado 30250304 (-67.5 %); cuadros por vuelta 10.86 -> 3.53
+== sala 44
+vueltas 120, distintas 0; ciclos original 37106350, mejorado 19008339 (-48.8 %); cuadros por vuelta 4.33 -> 2.22
+== sala 5
+vuelta 53: vram 0 bytes distintos ([]) ram ['0xe919']
+vuelta 103: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 2; ciclos original 50912296, mejorado 24069507 (-52.7 %); cuadros por vuelta 5.95 -> 2.81
+== sala 7
+vuelta 58: vram 0 bytes distintos ([]) ram ['0xe919']
+vueltas 120, distintas 1; ciclos original 41632598, mejorado 21514630 (-48.3 %); cuadros por vuelta 4.86 -> 2.51
