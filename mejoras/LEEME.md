@@ -45,9 +45,13 @@ repositorio. El juego es el mismo: mismas salas, mismos enemigos, mismas reglas.
   esperaba a que acabara la música. `vuelca_columnas` (STINPR 0xECA8) corta ahora las interrupciones columna a
   columna: antes las cortaba unos 3 cuadros seguidos y la música del menú perdía la mitad de los ticks.
 - **NUCELAR BOWLS.** En el camión del menú y en la chimenea de la pantalla de carga, la L y la E de NUCLEAR
-  cambian de sitio.
-- **Versión en ROM.** Una MegaROM ASCII8 de 64 KB que arranca sola: la pantalla de carga y la voz, y en unos
-  4 segundos el menú. Ver «La ROM».
+  cambian de sitio. La voz de la carga también dice «Nucelar Bowls»: `voz.py` pasa `voz/nucelar_bowls.mp3`
+  (hecho con TTSMaker) a 1 bit, a 6469 Hz, la frecuencia del bucle de NB2. Usa el signo de la voz filtrada
+  (200-3000 Hz), con realce de agudos e histéresis. En silencio, el clic se queda en 1, como en la original.
+- **La pantalla de carga espera.** Al acabar la carga, la pantalla se queda hasta una tecla o el disparo
+  (`CARGA_ESPERA`, STINPR 0xEE8B). NB4 y la ROM saltan ahí en vez de a 0xE980.
+- **Versión en ROM.** Una MegaROM ASCII8 de 64 KB que arranca sola: la pantalla de carga y la voz, y con una
+  tecla el menú. Ver «La ROM».
 - **El rombo, con su primer byte.** NB4 no copiaba el primer byte de MOVDEC (0x5BD0, un pixel del primer cuadro
   del enemigo rombo), que se quedaba con lo que hubiera en la RAM. Ahora lo copia.
 - **Bowls se ve entero en el borde derecho.** El original no volcaba la columna 31 con Bowls pegado al borde.
@@ -111,7 +115,7 @@ Todas las direcciones del original siguen en su sitio: `build.py` comprueba el t
 
 ## Construir
 
-Hace falta `pasmo`, `sjasmplus` (para la música) y Python 3. La cinta original (`nuclearbowls.tsx` en la raíz) solo hace falta para las
+Hace falta `pasmo`, `sjasmplus` (para la música), `ffmpeg` (para la voz) y Python 3 con numpy. La cinta original (`nuclearbowls.tsx` en la raíz) solo hace falta para las
 pruebas: la cinta mejorada sale de los listados.
 
     python3 mejoras/build.py       # los ocho modulos en mejoras/out/ (STINPR y MPDBPP con las mejoras)
@@ -256,7 +260,7 @@ y la pantalla de carga en ZX0. Los bancos 1-6 llevan los datos y se leen por la 
 2. La voz de NB2, con el mismo bucle.
 3. El arte de Bowls en la VRAM 0x3800 y 0x1B80, como NBSPR.
 4. STINPR, MPDBPP, MOVDEC y la música en su sitio, y la RAM a cero, como NB4.
-5. `INIT_ARTE` y el salto a 0xE980, como el final de NB4.
+5. `INIT_ARTE` y el salto a `CARGA_ESPERA` (0xEE8B), como el final de NB4.
 
 Con el cartucho en la página 1 no se ve la RAM de las páginas 0 y 1. Por eso cada trozo de 256 bytes pasa por un
 búfer en 0xDB00, y `PONE` (en la RAM, 0xDA20) lo copia con la RAM en todas las páginas. La RAM del juego es la de

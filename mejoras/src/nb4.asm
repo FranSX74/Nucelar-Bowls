@@ -55,7 +55,7 @@ coloca:		; Con la RAM en las paginas 0 y 1, sube cada fichero a donde se ejecuta
 	pop af			;f9d1   ; las ranuras de antes: la BIOS y el BASIC
 	out (0a8h),a		;f9d2   ; se ponen
 	ei			;f9d4   ; interrupciones
-	jp 0e980h		;f9d5   ; al juego (STINPR)
+	jp 0ee8bh		;f9d5   ; MEJORA: CARGA_ESPERA (STINPR): una tecla y al juego. Antes: jp 0xE980
 
 ; ----------------------------------------------------------------------
 ; DATOS ceros: Ceros hasta el final del fichero

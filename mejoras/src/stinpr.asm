@@ -1073,6 +1073,15 @@ marcador_2:		; El ultimo texto del marcador y al juego
 	jp 0c200h		;ee85   ; a MPDBPP: partida nueva
 musica_juego:		; Pone la musica: H.KEYI = call 0xDD00 y los dos canales desde el principio
 	jp MUS_MENU		;ee88   ; MEJORA: la cancion del menu en PT3. Antes: H.KEYI y los dos canales
+; MEJORA. CARGA_ESPERA (0xEE8B): la entrada desde NB4 y desde la ROM. La pantalla de carga se queda hasta una
+; tecla o el disparo; despues, al soltar el disparo, al juego.
+CARGA_ESPERA:
+	call ESPERA		; una tecla o el disparo (alto.asm)
+CE_SUELTA:
+	call PALANCA2
+	and 010h
+	jr nz,CE_SUELTA
+	jp 0e980h		; arranque
 	defs 0eea8h-$,0
 fin_mal:		; Se acabo: musica y los cuatro textos de MALA SUERTE BOWLS; una tecla y al menu
 	call musica_juego		;eea8   ; musica_juego: Pone la musica: H.KEYI = call 0xDD00 y los dos canales desde el princi

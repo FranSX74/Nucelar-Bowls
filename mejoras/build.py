@@ -114,6 +114,10 @@ assert all(_d[0x2000 + a] == 0xB1 for a in _l + _e)
 _vl, _ve = [_d[a] for a in _l], [_d[a] for a in _e]
 for a, v in zip(_l + _e, _ve + _vl):
     _d[a] = v
+# MEJORA: la voz de NB2 (0xCF7A, dentro de NB1) dice "Nucelar Bowls" (voz.py). NB1 lleva sus primeros 0x56B bytes
+import voz
+_v = voz.genera()
+_d[0xCF7A - 0x9088:0xCF7A - 0x9088 + 0x56B] = _v[:0x56B]
 open(_f, "wb").write(_d)
 # para las pruebas en el emulador del repositorio: solo el hueco de STINPR
 d = open(os.path.join(OUT, "stinpr.bin"), "rb").read()

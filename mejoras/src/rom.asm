@@ -24,7 +24,7 @@ BUF         equ 0DB00h          ; el bufer (256 bytes)
 ZX_RAM      equ 0C000h          ; donde se descomprime cada trozo de la pantalla de carga (hasta 0xD7FF)
 
 INIT_ARTE   equ 0D8ECh          ; MPDBPP: las capas de color de Bowls, de la VRAM a la RAM 0x3100 (la llamaba NB4)
-JUEGO       equ 0E980h          ; STINPR: el arranque del juego
+JUEGO       equ 0EE8Bh          ; STINPR: CARGA_ESPERA (una tecla y el arranque del juego, 0xE980)
 
         org 04000h
         db "AB"
