@@ -5,7 +5,7 @@ out/cot/salas/sala_NN.png (openMSX, 320x240 con borde). Salida: arte/piezas/sala
 import os
 from PIL import Image, ImageDraw
 AQUI = os.path.dirname(os.path.abspath(__file__))
-MP = open(os.path.join(AQUI, "out", "mpdbpp.bin"), "rb").read()
+MP = None   # la lista de salas: main() lee out/mpdbpp.bin; arte.py pone aqui la del MPDBPP original
 
 
 def mp(a):
@@ -36,6 +36,8 @@ def sala(r):
 
 
 def main():
+    global MP
+    MP = open(os.path.join(AQUI, "out", "mpdbpp.bin"), "rb").read()
     out = os.path.join(AQUI, "arte", "piezas")
     os.makedirs(out, exist_ok=True)
     todas = {}

@@ -142,6 +142,7 @@ def opciones():
                     vista.putpixel((x, 32 * k + y), (255, 85, 84) if k == 1 else (201, 91, 186))
     assert len(out) == 640
     open(os.path.join(AQUI, "out", "opciones.bin"), "wb").write(out)
+    os.makedirs(os.path.join(AQUI, "out", "cot"), exist_ok=True)
     vista.resize((320, 4 * vista.height), Image.NEAREST).save(os.path.join(AQUI, "out", "cot", "opciones_vista.png"))
 
 
