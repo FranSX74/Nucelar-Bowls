@@ -253,8 +253,8 @@ las canciones y al volver a empezar.
 y la pantalla de carga en ZX0. Los bancos 1-6 llevan los datos y se leen por la ventana 0x6000-0x7FFF (registro
 0x6800). El banco 7 queda libre. El arranque hace lo mismo que la cinta, sin el BASIC:
 
-1. COLOR 15,1,1, SCREEN 2 y la pantalla de carga de NB1 en la VRAM. La pantalla va en tres trozos ZX0 (patrones,
-   nombres y sprites, colores): 14.336 bytes ocupan 3.425. Cada trozo se descomprime en la RAM 0xC000 y pasa a la
+1. COLOR 15,1,1, SCREEN 2,0,0 (sin el clic de las teclas) y la pantalla de carga de NB1 en la VRAM. La pantalla
+   va en tres trozos ZX0 (patrones, nombres y sprites, colores): 14.336 bytes ocupan 3.425. Cada trozo se descomprime en la RAM 0xC000 y pasa a la
    VRAM. El descompresor es `src/dzx0_standard.asm`, de Einar Saukas (licencia en `src/LICENSE_ZX0.txt`). El
    compresor es `zx0.py`: escribe el mismo formato y comprueba cada trozo al descomprimirlo.
 2. La voz de NB2, con el mismo bucle.

@@ -109,13 +109,15 @@ INICIO:
         and 00Fh
         or b
         ld (SS_RAM),a
-; la pantalla de carga (NB1): COLOR 15,1,1 y SCREEN 2, y sus 0x3800 bytes en la VRAM 0
+; la pantalla de carga (NB1): COLOR 15,1,1 y SCREEN 2,0,0, y sus 0x3800 bytes en la VRAM 0
 .pantalla:
         ld a,15
         ld (0F3E9h),a           ; FORCLR
         ld a,1
         ld (0F3EAh),a           ; BAKCLR
         ld (0F3EBh),a           ; BDRCLR
+        xor a
+        ld (0F3DBh),a           ; CLIKSW: sin el clic de las teclas (el ultimo 0 de SCREEN 2,0,0)
         ld a,2
         call 0005Fh             ; CHGMOD
         di
