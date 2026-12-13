@@ -82,9 +82,12 @@ MU_EMPIEZA:
 	push af
 	call RAM01
 	pop de			; D: el byte de la BIOS
+	pop hl			; L: menu o partida (RAM01 deja en C las subranuras)
+	push hl
 	push bc
 	push af
 	ld b,d
+	ld c,l
 	call PT_START
 	pop af
 	pop bc
