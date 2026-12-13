@@ -229,7 +229,11 @@ La imagen (0x1400-0x30FF, 7424 bytes) va en el bloque NBMUSC de la cinta. NB3 la
 a 0x2000.
 
 `musica` (STINPR 0xDD00, el sitio del reproductor viejo) va en H.KEYI. Pone la RAM en las páginas 0 y 1 y llama a
-`PT_FRAME`. `MUS_MENU` empieza la canción del menú, también en las pantallas del final. `MUS_JUEGO` empieza las de
+`PT_FRAME`. En MSX2, MSX2+ y turbo R, la RAM y la sub-ROM pueden estar en la misma ranura expandida. Dentro de
+una llamada a la sub-ROM (`CLRSPR` en `fin_partida`, `CHGMOD`), la subranura de la página 0 es la de la sub-ROM.
+Por eso `RAM01` (STINPR, antes de 0xEB6A) pone también las subranuras de las páginas 0 y 1 a las de la RAM, y
+`RAM_VUELVE` las deja como estaban. Sin esto, la música saltaba a la sub-ROM al acabar la partida y el juego se
+colgaba tras la calavera. `MUS_MENU` empieza la canción del menú, también en las pantallas del final. `MUS_JUEGO` empieza las de
 la partida, desde `juega`. A 60 Hz el reproductor se salta un tick de cada seis: la música va a su ritmo.
 
 Coste: unos 7.500 ciclos por cuadro de media (un 10 % del cuadro). Al cambiar de canción se pierde un cuadro (el

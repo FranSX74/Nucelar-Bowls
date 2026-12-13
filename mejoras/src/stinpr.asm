@@ -54,13 +54,13 @@ musica:		; En cada interrupcion (H.KEYI = call 0xDD00): un tick del PT3, con la 
 	push af
 	push ix
 	push iy
-	in a,(0a8h)		; las ranuras de ahora
+	call RAM01		; la RAM en las paginas 0 y 1 (tambien la subranura: la sub-ROM puede estar en la 0)
+	push bc
 	push af
-	ld a,(0e9bch)		; la RAM en las paginas 0 y 1
-	out (0a8h),a
 	call PT_FRAME
 	pop af
-	out (0a8h),a
+	pop bc
+	call RAM_VUELVE		; las ranuras de antes
 	pop iy
 	pop ix
 	pop af
@@ -77,17 +77,19 @@ MU_EMPIEZA:
 	di
 	ld a,0c9h
 	ld (0fd9ah),a
+	push bc			; C: menu o partida
 	ld a,(0002bh)		; la BIOS: bit 7 = 50 Hz
-	ld b,a
-	in a,(0a8h)
 	push af
-	ld a,(0e9bch)
-	out (0a8h),a
+	call RAM01
+	pop de			; D: el byte de la BIOS
 	push bc
+	push af
+	ld b,d
 	call PT_START
-	pop bc
 	pop af
-	out (0a8h),a
+	pop bc
+	call RAM_VUELVE
+	pop bc
 	ld a,1
 	ld (0f086h),a		; como empieza_musica: el camion se vuelca una vez
 	dec c
@@ -598,7 +600,55 @@ L_EB18:
 	inc hl			;eb1b   ; el siguiente
 	djnz L_EB18		;eb1c   ; 0x58 bytes
 	call CREDITOS		;eb1e   ; MEJORA: los creditos nuevos, a la derecha. Antes: PROGRAMADO POR... y VERSION MSX...
+	jr MENU_MUSICA		; MEJORA: salta RAM01 y RAM_VUELVE
+; MEJORA. RAM01: la RAM de las paginas 0 y 1 (0xE9BC) para la musica. Si la ranura de la pagina 3 (la RAM) esta
+; expandida, las subranuras de las paginas 0 y 1 pasan a la de la pagina 3: dentro de una llamada a la sub-ROM
+; (CLRSPR, CHGMOD en MSX2) la de la pagina 0 es la de la sub-ROM. Sale con B = el 0xA8 de antes, C = las
+; subranuras de antes y el acarreo si las ha cambiado. Cambia DE y HL.
+RAM01:
+	in a,(0a8h)
+	ld b,a
+	rlca
+	rlca
+	and 3			; la ranura de la pagina 3
+	ld e,a
+	ld d,0
+	ld hl,0fcc1h		; EXPTBL: expandida?
+	add hl,de
+	ld a,(hl)
+	rla
+	jr nc,R01_A8
+	ld a,(0ffffh)
+	cpl
+	ld c,a			; las subranuras de ahora
+	and 0c0h		; la de la pagina 3...
+	rlca
+	rlca
+	ld e,a
+	add a,a
+	add a,a
+	or e			; ...en la 0 y la 1
+	ld e,a
+	ld a,c
+	and 0f0h
+	or e
+	ld (0ffffh),a
+	scf
+R01_A8:
+	ld a,(0e9bch)
+	out (0a8h),a
+	ret
+; RAM_VUELVE: deja lo que RAM01 cambio (B, C y el acarreo de RAM01)
+RAM_VUELVE:
+	jr nc,RV_A8
+	ld a,c
+	ld (0ffffh),a
+RV_A8:
+	ld a,b
+	out (0a8h),a
+	ret
 	defs 0eb6ah-$,0
+MENU_MUSICA:
 	push hl			;eb6a
 	call MUS_MENU		;eb6b   ; MEJORA: la musica del menu en PT3. Antes: H.KEYI y los punteros de los dos canales
 	defs 0eb8ah-$,0
