@@ -49,11 +49,18 @@ CH_SZ       equ 39
 
         org 01880h
 ; la tabla de canciones: la base de cada una; la 0 es la del menu, despues las de la partida y un 0 (build.py)
+    IF PT_ZX0
+PT_LISTA:   dw 0,0,0,0,0,0,0,0,0,0,0,0
+    ELSE
 PT_LISTA:   dw 0,0,0,0,0,0,0,0
+    ENDIF
 pt_on       db 0
 pt_modo     db 0
 pt_cual     db 0                    ; la cancion que suena (0 el menu)
 pt_base     dw 0
+    IF PT_ZX0
+pt_enbuf    dw 0                    ; la cancion (comprimida) que esta descomprimida en PT_BUF (0: ninguna)
+    ENDIF
 pt_pos  db 0,0
 pt_row  db 0,0
 pt_60   db 0                            ; a 60 Hz
@@ -130,6 +137,18 @@ pt_cancion:
         ld e,(hl)
         inc hl
         ld d,(hl)
+    IF PT_ZX0
+        ; las canciones van comprimidas en ZX0: la que empieza, a PT_BUF (si no esta ya alli: la misma
+        ; direccion dos veces seguidas en PT_LISTA es la misma cancion dos vueltas)
+        ld hl,(pt_enbuf)
+        or a
+        sbc hl,de
+        ld (pt_enbuf),de
+        ex de,hl
+        ld de,PT_BUF
+        call nz,dzx0_standard
+        ld de,PT_BUF
+    ENDIF
         ld (pt_base),de
         jp pt_init
 
@@ -1052,4 +1071,7 @@ pa0v4:  db 40h,0E6h,9Ch,66h,40h,2Ch,20h,30h,48h,6Ch,1Ch,5Ah
 pa2v3:  db 0F8h,80h,90h,0C0h,04h,0F0h,0F8h,0ECh,0E0h,0C0h,0FCh,40h
 pa2v4:  db 20h,0A8h,40h,0F8h,0BCh,90h,78h,70h,74h,08h,2Ah,50h
 pa3:    db 0B4h,40h,0E6h,9Ch,66h,40h,2Ch,20h,30h,48h,6Ch,1Ch
+    IF PT_ZX0
+        include "dzx0_standard.asm"
+    ENDIF
 PT_FIN:

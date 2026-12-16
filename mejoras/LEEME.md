@@ -237,8 +237,16 @@ siguiente.
 | normal | `song4` | `song1`, `song2`, `song3` |
 | `musica1` | `new_menu` | `new_song1`, `new_song2`, `new_song3` |
 | `musica2` | `new_menu2` | `new_song4`, `new_song5`, `new_song6` |
+| `musica3` | `new_menu2` | `new_song1` a `new_song6` y `UINARMY` (dos vueltas) |
 
-Las tres caben enteras. Las canciones nuevas suenan en el reproductor igual que en el de referencia, tick a tick.
+Las tres primeras caben enteras. Las canciones de `musica3` ocupan 15.880 bytes y no caben: hay 9.315 libres. Por
+eso van comprimidas en ZX0 (`COMPRIMIDAS` en `musica.py`): 5.903 bytes. El reproductor se ensambla con `PT_ZX0=1` y
+descomprime la canción que empieza en `PT_BUF` (0x0100, 2.953 bytes, la mayor). Si la canción ya está allí (la del
+menú al volver a empezar, o la misma dos veces seguidas en la lista), no la descomprime otra vez. Con `PT_ZX0=1`,
+`PT_LISTA` tiene sitio para 11 canciones. Quedan libres unos 360 bytes. Descomprimir cuesta hasta unos 290.000 ciclos (80 ms): al
+cambiar de canción en la partida el juego se para unos 4 cuadros. Las demás versiones no cambian (`PT_ZX0=0`).
+
+Todas suenan en el reproductor igual que en el de referencia, tick a tick.
 
 El reproductor (`src/pt3.asm`) sale de `z80/cfpt3.asm` de ChipForge. El cálculo es el mismo, comparado allí tick
 a tick con el reproductor de S.V. Bulba. Aquí cambia cómo lee el fichero: `pt_rd` suma la dirección de la canción.

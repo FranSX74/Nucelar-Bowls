@@ -8,7 +8,7 @@ import os, subprocess, sys
 import zx0
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TRUCOS = "trucos" in sys.argv[1:]
-VARIANTE = next((a for a in sys.argv[1:] if a in ("musica1", "musica2")), "")   # rom.py musica1|musica2: otras canciones
+VARIANTE = next((a for a in sys.argv[1:] if a in ("musica1", "musica2", "musica3")), "")   # rom.py musica1|musica2: otras canciones
 OUT = os.path.join(AQUI, "out", "trucos") if TRUCOS else os.path.join(AQUI, "out", VARIANTE) if VARIANTE else os.path.join(AQUI, "out")
 NOMBRE = "NuclearBowls_trucos" if TRUCOS else "NuclearBowls_mejorado" + ("_" + VARIANTE if VARIANTE else "")
 BANCO, TAM = 0x2000, 64 * 1024

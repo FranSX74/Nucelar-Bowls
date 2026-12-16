@@ -6,7 +6,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(AQUI, "src")
 TRUCOS = "trucos" in sys.argv[1:]
 # MEJORA: build.py musica1|musica2: la version con otras canciones (CONJUNTOS en musica.py), en out/musica1 o out/musica2
-VARIANTE = next((a for a in sys.argv[1:] if a in ("musica1", "musica2")), "")
+VARIANTE = next((a for a in sys.argv[1:] if a in ("musica1", "musica2", "musica3")), "")
 assert not (TRUCOS and VARIANTE), "trucos y otra musica a la vez: no hecho"
 OUT = os.path.join(AQUI, "out", "trucos") if TRUCOS else os.path.join(AQUI, "out", VARIANTE) if VARIANTE else os.path.join(AQUI, "out")
 os.makedirs(OUT, exist_ok=True)

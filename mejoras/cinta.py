@@ -67,7 +67,7 @@ if __name__ == "__main__":
     import sys
     if "trucos" in sys.argv[1:]:
         DIR, NOMBRE = os.path.join(AQUI, "out", "trucos"), "NuclearBowls_trucos"
-    for v in ("musica1", "musica2"):            # MEJORA: la version con otras canciones (build.py musica1|musica2)
+    for v in ("musica1", "musica2", "musica3"):            # MEJORA: la version con otras canciones (build.py musica1|musica2)
         if v in sys.argv[1:]:
             DIR, NOMBRE = os.path.join(AQUI, "out", v), "NuclearBowls_mejorado_" + v
     d = datos()

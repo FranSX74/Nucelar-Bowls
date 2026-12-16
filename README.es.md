@@ -12,7 +12,8 @@ En [Releases](../../releases) están la cinta (CAS y TSX) y la ROM:
 - `NuclearBowls_mejorado.rom`: MegaROM ASCII8 de 64 KB. Funciona en MSX1, MSX2, MSX2+ y turbo R con 64 KB de RAM.
 - `NuclearBowls_mejorado.cas` y `.tsx`: la cinta. Se carga con `RUN"CAS:"`.
 - `NuclearBowls_trucos.*`: lo mismo, con Bowls inmune y el número de sala en el marcador.
-- `NuclearBowls_mejorado_musica1.*` y `_musica2.*`: lo mismo que la normal, con otras canciones.
+- `NuclearBowls_mejorado_musica1.*`, `_musica2.*` y `_musica3.*`: lo mismo que la normal, con otras canciones.
+  `musica3` lleva más canciones, comprimidas: al cambiar de canción el juego se para un momento.
 
 ## Qué cambia
 
@@ -35,7 +36,7 @@ Hace falta `pasmo`, `sjasmplus`, `ffmpeg` y Python 3 con numpy y Pillow. No hace
     python3 mejoras/cinta.py       # la cinta: mejoras/out/NuclearBowls_mejorado.tsx y .cas
     python3 mejoras/rom.py         # la ROM: mejoras/out/NuclearBowls_mejorado.rom
 
-Con `trucos` detrás de cada orden salen las versiones de trucos. Con `musica1` o `musica2` salen las versiones con
+Con `trucos` detrás de cada orden salen las versiones de trucos. Con `musica1`, `musica2` o `musica3` salen las versiones con
 otras canciones. Construye la normal la última.
 
 ## De dónde sale

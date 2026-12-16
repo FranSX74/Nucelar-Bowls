@@ -12,7 +12,8 @@ are those of the original. The speed, the graphics of Bowls, the music, the menu
 - `NuclearBowls_mejorado.rom`: a 64 KB ASCII8 MegaROM. It runs on MSX1, MSX2, MSX2+ and turbo R with 64 KB of RAM.
 - `NuclearBowls_mejorado.cas` and `.tsx`: the tape. Load it with `RUN"CAS:"`.
 - `NuclearBowls_trucos.*`: the same, with an immune Bowls and the room number on the score panel.
-- `NuclearBowls_mejorado_musica1.*` and `_musica2.*`: the same as the normal version, with different songs.
+- `NuclearBowls_mejorado_musica1.*`, `_musica2.*` and `_musica3.*`: the same as the normal version, with different songs.
+  `musica3` has more songs, compressed: the game stops for a moment when the song changes.
 
 ## What changes
 
@@ -35,7 +36,7 @@ You need `pasmo`, `sjasmplus`, `ffmpeg` and Python 3 with numpy and Pillow. You 
     python3 mejoras/cinta.py       # the tape: mejoras/out/NuclearBowls_mejorado.tsx and .cas
     python3 mejoras/rom.py         # the ROM: mejoras/out/NuclearBowls_mejorado.rom
 
-Add `trucos` after each command to get the cheat versions. Add `musica1` or `musica2` to get the versions with
+Add `trucos` after each command to get the cheat versions. Add `musica1`, `musica2` or `musica3` to get the versions with
 different songs. Build the normal version last.
 
 ## Credits
