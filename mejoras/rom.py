@@ -8,8 +8,9 @@ import os, subprocess, sys
 import zx0
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TRUCOS = "trucos" in sys.argv[1:]
-OUT = os.path.join(AQUI, "out", "trucos") if TRUCOS else os.path.join(AQUI, "out")
-NOMBRE = "NuclearBowls_trucos" if TRUCOS else "NuclearBowls_mejorado"
+VARIANTE = next((a for a in sys.argv[1:] if a in ("musica1", "musica2")), "")   # rom.py musica1|musica2: otras canciones
+OUT = os.path.join(AQUI, "out", "trucos") if TRUCOS else os.path.join(AQUI, "out", VARIANTE) if VARIANTE else os.path.join(AQUI, "out")
+NOMBRE = "NuclearBowls_trucos" if TRUCOS else "NuclearBowls_mejorado" + ("_" + VARIANTE if VARIANTE else "")
 BANCO, TAM = 0x2000, 64 * 1024
 PANTALLA = ((0x0000, 0x1800), (0x1800, 0x2000), (0x2000, 0x3800))   # patrones, nombres y sprites, colores
 
@@ -21,7 +22,7 @@ def lee(n, d=OUT):
 def main():
     nb1, img = lee("nb1"), lee("imagen", os.path.join(AQUI, "out"))
     stinpr, mpdbpp, movdec, musica = lee("stinpr"), lee("mpdbpp"), lee("movdec"), lee("musica")
-    assert len(stinpr) == 0x1640 and len(mpdbpp) == 0x3186 and len(movdec) == 0x4CBB and len(musica) == 0x1D00
+    assert len(stinpr) == 0x1640 and len(mpdbpp) == 0x3186 and len(movdec) == 0x4CBB and len(musica) == 0x3000
     # la voz de NB2: 0x5A0 bytes desde 0xCF7A, dentro de NB1 (0x9088); el fichero acaba 0x36 antes: ceros
     voz = nb1[0xCF7A - 0x9088:][:0x5A0]
     voz += bytes(0x5A0 - len(voz))
@@ -52,8 +53,8 @@ def main():
             f.write('ZX%d:    incbin "../out/pantalla%d.zx0"\n' % (k, k))
     resto = [entrada(img[:2048], 0x3800, 1), entrada(img[2048:], 0x1B80, 1),
              entrada(stinpr[:0x163F], 0xDC00, 0),      # NB4 copia 0x163F bytes
-             entrada(mpdbpp, 0xA88B, 0), entrada(movdec, 0x5BD0, 0), entrada(musica, 0x1400, 0),
-             (0xFF, 0, 0x0000, 0x1400, 0), (0xFF, 0, 0x3100, 0x5BD0 - 0x3100, 0)]
+             entrada(mpdbpp, 0xA88B, 0), entrada(movdec, 0x5BD0, 0), entrada(musica, 0x0100, 0),
+             (0xFF, 0, 0x0000, 0x0100, 0), (0xFF, 0, 0x3100, 0x5BD0 - 0x3100, 0)]
     with open(os.path.join(AQUI, "out", "rom_tabla.inc"), "w") as f:
         for nombre, t in (("T_RESTO", resto),):
             f.write(nombre + ":\n")

@@ -837,7 +837,7 @@ vuelca_camion:		; Las 8 columnas de caracteres del bufer (desde 0x4000) a la VRA
 	ld a,008h		;eca2   ; 8 columnas
 	call vuelca_columnas		;eca4   ; al orden de SCREEN 2 y a la VRAM
 	ret			;eca7   ; ya esta
-vuelca_columnas:		; B columnas del bufer HL (filas de 32 bytes) al orden de SCREEN 2, pasando por la RAM de la pagina 0 en DE, y a la VRAM IX
+vuelca_columnas:		; B columnas del bufer HL (filas de 32 bytes) al orden de SCREEN 2, pasando por la RAM de la pagina 0 en DE (256 bytes), y a la VRAM IX
 			; MEJORA: columna a columna, con las interrupciones cortadas solo en cada una (unos 30.000 ciclos). Antes:
 			; cortadas en todas (con 8 columnas, unos 3 cuadros), y la musica perdia la mitad de los ticks en el menu
 	ld b,a			;eca8   ; las columnas
@@ -871,7 +871,9 @@ VC_BYTE:
 	push ix
 	pop de
 	ld bc,00100h
-	call a_vram		; ...a la VRAM IX (DE queda en la columna siguiente)
+	call a_vram		; ...a la VRAM IX
+	dec d			; MEJORA: todas las columnas por los mismos 256 bytes de la RAM (DE). Antes: una detras de otra
+				; (hasta 0x13FF), y ahora ahi va la musica
 	pop hl
 	pop af			; las ranuras de antes
 	out (0a8h),a

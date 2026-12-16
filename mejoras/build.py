@@ -5,7 +5,10 @@ import os, re, subprocess, sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(AQUI, "src")
 TRUCOS = "trucos" in sys.argv[1:]
-OUT = os.path.join(AQUI, "out", "trucos") if TRUCOS else os.path.join(AQUI, "out")
+# MEJORA: build.py musica1|musica2: la version con otras canciones (CONJUNTOS en musica.py), en out/musica1 o out/musica2
+VARIANTE = next((a for a in sys.argv[1:] if a in ("musica1", "musica2")), "")
+assert not (TRUCOS and VARIANTE), "trucos y otra musica a la vez: no hecho"
+OUT = os.path.join(AQUI, "out", "trucos") if TRUCOS else os.path.join(AQUI, "out", VARIANTE) if VARIANTE else os.path.join(AQUI, "out")
 os.makedirs(OUT, exist_ok=True)
 
 def pasmo(nombre, extra=()):
@@ -30,12 +33,12 @@ with open(os.path.join(AQUI, "out", "imagen.inc"), "w") as _f:
 if not 2048 < len(_img) <= 2048 + 1152:
     sys.exit("imagen: %d bytes, no cabe en la VRAM 0x3800 + 0x1B80" % len(_img))
 print("imagen: %d bytes, SB0 en %04X" % (len(_img), _sb0))
-# MEJORA: la musica en PT3 (musica.py): el reproductor y las canciones, para la RAM de la pagina 0 en 0x1400-0x30FF.
+# MEJORA: la musica en PT3 (musica.py): el reproductor y las canciones, para la RAM de la pagina 0 en 0x0100-0x30FF.
 # out/musica.inc lleva sus entradas, que usa STINPR
-subprocess.run([sys.executable, os.path.join(AQUI, "musica.py")], check=True)
+subprocess.run([sys.executable, os.path.join(AQUI, "musica.py")] + ([VARIANTE] if VARIANTE else []), check=True)
 _mus = open(os.path.join(AQUI, "out", "musica.bin"), "rb").read()
-if len(_mus) != 0x1D00:
-    sys.exit("musica: %d bytes, deberia tener 0x1D00 (0x1400-0x30FF)" % len(_mus))
+if len(_mus) != 0x3000:
+    sys.exit("musica: %d bytes, deberia tener 0x3000 (0x0100-0x30FF)" % len(_mus))
 open(os.path.join(OUT, "musica.bin"), "wb").write(_mus)
 # STINPR primero: sus simbolos publicos (las rutinas nuevas) los usa MPDBPP
 pasmo("stinpr", ["--public"])
@@ -94,13 +97,13 @@ for n in ("nb1", "nb2", "nb3", "movdec"):
                        capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr)
-# MEJORA: NB3 copia la musica nueva a 0x1400 (USR 0x8732) y MOVDEC a 0x3100, detras de ella (USR 0x8748).
+# MEJORA: NB3 copia la musica nueva a 0x0100 (USR 0x8732) y MOVDEC a 0x3100, detras de ella (USR 0x8748).
 # Antes: 0x1100 bytes de musica en 0x0000 y MOVDEC en 0x1200
 _f = os.path.join(OUT, "nb3.bin")
 _d = bytearray(open(_f, "rb").read())
 assert _d[0x873E - 0x8700:0x8744 - 0x8700] == bytes([0x11, 0x00, 0x00, 0x01, 0x00, 0x11])
 assert _d[0x8754 - 0x8700:0x8757 - 0x8700] == bytes([0x11, 0x00, 0x12])
-_d[0x873F - 0x8700:0x8741 - 0x8700] = (0x1400).to_bytes(2, "little")
+_d[0x873F - 0x8700:0x8741 - 0x8700] = (0x0100).to_bytes(2, "little")
 _d[0x8742 - 0x8700:0x8744 - 0x8700] = len(_mus).to_bytes(2, "little")
 _d[0x8755 - 0x8700:0x8757 - 0x8700] = (0x3100).to_bytes(2, "little")
 open(_f, "wb").write(_d)

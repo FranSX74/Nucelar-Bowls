@@ -40,10 +40,10 @@ coloca:		; Con la RAM en las paginas 0 y 1, sube cada fichero a donde se ejecuta
 				; primer cuadro del rombo) se quedaba con lo que hubiera: 0x20 en la cinta original
 	lddr		;f9aa   ; se copia (de arriba abajo: el destino esta encima)
 	; MEJORA: la musica (el reproductor de PT3 y las canciones, musica.py) ya esta en su sitio: NB3 la deja en
-	; 0x1400-0x30FF. Antes: la musica vieja se copiaba de 0x0000 a 0x2000 y 0x0000-0x1FFF se ponia a cero
-	ld hl,00000h		;       ; 0x0000-0x13FF...
+	; 0x0100-0x30FF. Antes: la musica vieja se copiaba de 0x0000 a 0x2000 y 0x0000-0x1FFF se ponia a cero
+	ld hl,00000h		;       ; 0x0000-0x00FF (por donde pasan los volcados a la VRAM)...
 	ld de,00001h
-	ld bc,013ffh
+	ld bc,000ffh
 	ld (hl),000h		;       ; ...a cero
 	ldir
 	ld hl,03100h		;f9c4   ; y 0x3100-0x5BCF (donde estaba MOVDEC, hasta su sitio)...

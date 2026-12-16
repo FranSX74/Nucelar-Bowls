@@ -40,7 +40,8 @@ repositorio. El juego es el mismo: mismas salas, mismos enemigos, mismas reglas.
   partida. Encendidos, se ven en el marcador: una V y una I a la derecha. Siguen encendidos en la partida
   siguiente.
 - **Música en PT3.** La canción del menú es `music/song4.pt3`, y vuelve a empezar al acabar. En la partida suenan
-  `song2` y `song3`, una detrás de otra, y después otra vez la primera. `song1` y `menu.pt3` no caben. F3 apaga y
+  `song1`, `song2` y `song3`, una detrás de otra, y después otra vez la primera. Hay dos versiones con otras
+  canciones (ver «Otras músicas»). F3 apaga y
   enciende la música de la partida. La pausa la calla. El camión del menú se mueve desde el principio: antes
   esperaba a que acabara la música. `vuelca_columnas` (STINPR 0xECA8) corta ahora las interrupciones columna a
   columna: antes las cortaba unos 3 cuadros seguidos y la música del menú perdía la mitad de los ticks.
@@ -123,7 +124,9 @@ pruebas: la cinta mejorada sale de los listados.
     python3 mejoras/cinta.py       # mejoras/out/NuclearBowls_mejorado.tsx y .cas
     python3 mejoras/rom.py         # mejoras/out/NuclearBowls_mejorado.rom (despues de build.py)
 
-Con `trucos` detrás de cada orden salen las de trucos (`NuclearBowls_trucos`).
+Con `trucos` detrás de cada orden salen las de trucos (`NuclearBowls_trucos`). Con `musica1` o `musica2` salen
+las versiones con otras canciones (`NuclearBowls_mejorado_musica1` y `_musica2`, módulos en `out/musica1` y
+`out/musica2`). Si se construyen varias, la normal va la última: `out/` guarda algunos ficheros comunes.
 
 Se carga con `RUN"CAS:"`, igual que la original.
 
@@ -215,21 +218,43 @@ perder todas las vidas. En la versión mejorada la sala 41 está cerrada por la 
 
 ## La música en PT3
 
+Antes, `vuelca` (MPDBPP 0xC840) pasaba los colores de la zona de juego por la RAM 0x0000-0x13FF, y
+`vuelca_columnas` (STINPR 0xECA8) ponía allí las columnas de patrones una detrás de otra. Ahora `vuelca` manda los
+colores derechos a la VRAM (8 bytes iguales por color, 31 ciclos entre OUT), y `vuelca_columnas` pasa todas las
+columnas por los mismos 256 bytes. Lo que llega a la VRAM es igual, comparado en el emulador del repositorio. Así
+quedan libres 0x0100-0x13FF para la música.
+
+`vuelca` oculta también los sprites al empezar (0xD0 en la VRAM 0x1B00). Antes, mientras se redibujaba la sala
+nueva, Bowls se veía un momento donde había salido de la anterior. `SPRITE_BOWLS` lo vuelve a poner en la vuelta
+siguiente.
+
+### Otras músicas
+
+`musica.py` tiene las canciones de cada versión en `CONJUNTOS`:
+
+| Versión | Menú | Partida |
+|---|---|---|
+| normal | `song4` | `song1`, `song2`, `song3` |
+| `musica1` | `new_menu` | `new_song1`, `new_song2`, `new_song3` |
+| `musica2` | `new_menu2` | `new_song4`, `new_song5`, `new_song6` |
+
+Las tres caben enteras. Las canciones nuevas suenan en el reproductor igual que en el de referencia, tick a tick.
+
 El reproductor (`src/pt3.asm`) sale de `z80/cfpt3.asm` de ChipForge. El cálculo es el mismo, comparado allí tick
 a tick con el reproductor de S.V. Bulba. Aquí cambia cómo lee el fichero: `pt_rd` suma la dirección de la canción.
 `musica.py` lo ensambla con `sjasmplus` y pone las canciones en los huecos de la RAM de la página 0:
 
 | RAM de la página 0 | Qué hay |
 |---|---|
-| 0x0000-0x13FF | el juego: los volcados a la VRAM (`vuelca`, `vuelca_columnas`) |
-| 0x1400-0x17FF | `song2` |
+| 0x0000-0x00FF | el juego: los volcados a la VRAM, columna a columna (`vuelca_columnas`) |
+| 0x0100-0x17FF | canciones |
 | 0x1800-0x187F | `VA_COPIA` |
-| 0x1880-0x2EFF | el reproductor, `song4` (menú) y `song3` |
+| 0x1880-0x2EFF | el reproductor y canciones |
 | 0x2F00-0x30FF | las tablas de notas y de volumen del reproductor |
 | 0x3100- | el arte de Bowls, SB0, máscaras y `REV` |
 
-La imagen (0x1400-0x30FF, 7424 bytes) va en el bloque NBMUSC de la cinta. NB3 la copia a 0x1400 y deja MOVDEC en
-0x3100. NB4 sube MOVDEC desde ahí. Antes la música ocupaba 0x1100 bytes: NB3 la dejaba en 0x0000 y NB4 la copiaba
+`musica.py` pone cada canción en el primer hueco donde cabe. La imagen (0x0100-0x30FF, 12.288 bytes) va en el
+bloque NBMUSC de la cinta. NB3 la copia a 0x0100 y deja MOVDEC en 0x3100. NB4 sube MOVDEC desde ahí. Antes la música ocupaba 0x1100 bytes: NB3 la dejaba en 0x0000 y NB4 la copiaba
 a 0x2000.
 
 `musica` (STINPR 0xDD00, el sitio del reproductor viejo) va en H.KEYI. Pone la RAM en las páginas 0 y 1 y llama a

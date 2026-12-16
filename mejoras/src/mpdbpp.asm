@@ -1841,49 +1841,45 @@ L_C838:
 	djnz L_C838		;c83c   ; 8 veces
 	pop bc			;c83e   ; se recupera
 	ret			;c83f   ; ya esta
-vuelca:		; El bufer entero a la VRAM: los colores de la zona de juego (pasando por la RAM de la pagina 0) y los patrones
-	in a,(0a8h)		;c840   ; la ranura de la RAM en las paginas 0 y 1...
-	ld b,a			;c842   ; en B
-	ld a,(0e9bch)		;c843   ; 0xE9BC la ranura de la RAM de las paginas 0 y 1
-	di			;c846   ; sin interrupciones mientras la BIOS no esta
-	out (0a8h),a		;c847   ; ...durante el volcado
-	ld a,b			;c849   ; la de antes
-	ld (0e9bch),a		;c84a   ; y la de antes guardada para volver
-	ld hl,04000h		;c84d   ; 0x280 bytes de color del bufer...
-	ld de,00000h		;c850   ; a 0x0000
-	ld bc,00280h		;c853   ; 0x280 colores
-L_C856:
-	push bc			;c856   ; la cuenta
-	ld a,(hl)			;c857   ; ...cada uno ocho veces (las 8 filas del caracter)...
-	call color_doble		;c858   ; color_doble: Un color de dos nibbles con las tablas 0xC825/0xC82D (el bit 6 elige c
-	ld b,008h		;c85b   ; 8 veces
-L_C85D:
-	ld (de),a			;c85d   ; ...en 0x0000, la RAM de la pagina 0
-	inc de			;c85e   ; el siguiente
-	djnz L_C85D		;c85f   ; 8 bytes iguales
-	pop bc			;c861   ; la cuenta
-	inc hl			;c862   ; el siguiente color
-	dec bc			;c863   ; uno menos
-	ld a,b			;c864
-	or c			;c865
-	jr nz,L_C856		;c866   ; hasta los 0x280
-	ld hl,00000h		;c868   ; de ahi a la VRAM de colores 0x2400
-	ld bc,01400h		;c86b   ; 0x1400 bytes
-	ld de,02400h		;c86e   ; a la VRAM 0x2400
-	call 0ece2h		;c871   ; por los puertos (0xECE2)
-	in a,(0a8h)		;c874   ; la ranura de antes
-	ld b,a			;c876   ; en B
-	ld a,(0e9bch)		;c877   ; 0xE9BC la ranura de la RAM de las paginas 0 y 1
-	out (0a8h),a		;c87a   ; se pone
-	ei			;c87c   ; interrupciones
-	ld a,b			;c87d   ; la de ahora
-	ld (0e9bch),a		;c87e   ; 0xE9BC la ranura de la RAM de las paginas 0 y 1
-	ld hl,04280h		;c881   ; y los patrones de la zona de juego: 0x14 columnas desde 0x4280
-	ld de,00000h		;c884   ; a la VRAM 0x0000
-	ld ix,00400h		;c887   ; IX = 0x400...
-	ld a,014h		;c88b   ; 20 columnas
-	call 0eca8h		;c88d   ; al orden de SCREEN 2 y a la VRAM (0xECA8)
-	ret			;c890   ; ya esta
+vuelca:		; El bufer entero a la VRAM: los colores de la zona de juego y los patrones
+			; MEJORA: los colores van derechos a la VRAM 0x2400 (8 bytes iguales por color). Antes: pasaban por la
+			; RAM de la pagina 0 (0x0000-0x13FF), que ahora es de la musica
+	di			;c840
+	xor a			; MEJORA: sin sprites mientras se redibuja (VRAM 0x1B00 = 0xD0). Antes: Bowls se veia un
+	out (099h),a		; momento donde salio de la sala anterior. SPRITE_BOWLS lo vuelve a poner en la vuelta siguiente
+	ld a,05bh
+	out (099h),a
+	ld a,0d0h
+	out (098h),a
+	xor a			; la VRAM 0x2400, para escribir
+	out (099h),a
+	ld a,024h+040h
+	out (099h),a
+	ei			; (la interrupcion no cambia la direccion de la VRAM)
+	ld hl,04000h		; 0x280 bytes de color del bufer
+	ld bc,00280h
+VU_COLOR:
+	push bc
+	ld a,(hl)
+	call color_doble	; color_doble: Un color de dos nibbles con las tablas 0xC825/0xC82D (el bit 6 elige c
+	ld b,008h		; las 8 filas del caracter
+VU_OCHO:
+	out (098h),a		; 31 ciclos entre OUT
+	nop
+	djnz VU_OCHO
+	pop bc
+	inc hl
+	dec bc
+	ld a,b
+	or c
+	jr nz,VU_COLOR
+	ld hl,04280h		; y los patrones de la zona de juego: 0x14 columnas desde 0x4280
+	ld de,00000h		; por la RAM 0x0000 (256 bytes)
+	ld ix,00400h		; a la VRAM 0x0400
+	ld a,014h		; 20 columnas
+	call 0eca8h		; al orden de SCREEN 2 y a la VRAM (0xECA8)
+	ret
+	defs 0c891h-$,0
 borra_bufer:		; El bufer a cero, con su primera franja (0x280 bytes) a 0x46: el marco de arriba
 	ld a,046h		;c891   ; 0x46: el color del marco
 	ld hl,04000h		;c893   ; el bufer
