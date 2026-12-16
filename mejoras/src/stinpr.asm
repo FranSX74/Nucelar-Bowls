@@ -47,6 +47,8 @@ DATA_rotulo_star_bowls:
 	PUBLIC MUS_PARA
 	PUBLIC MUS_SIGUE
 	PUBLIC MUS_ON
+	PUBLIC MU_EMPIEZA
+	PUBLIC PT_CANTAS
 musica:		; En cada interrupcion (H.KEYI = call 0xDD00): un tick del PT3, con la RAM en la pagina 0
 	push hl			;dd00
 	push bc

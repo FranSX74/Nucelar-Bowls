@@ -21,7 +21,7 @@ En [Releases](../../releases) están la cinta (CAS y TSX) y la ROM:
 - Control en el aire, balas y hitbox según el nivel.
 - Bowls en sprites de colores.
 - Menú nuevo. Los cursores y el mando valen siempre. Pausa con STOP.
-- Música nueva en PT3. F3 la apaga y la enciende.
+- Música nueva en PT3. F3 la apaga y la enciende. En el menú, F1 abre el modo música: izquierda y derecha cambian la canción.
 - Trucos: F4 vidas infinitas, F5 inmunidad.
 - «NUCELAR BOWLS» en el camión, en la pantalla de carga y en la voz.
 - La pantalla de carga espera a una tecla.

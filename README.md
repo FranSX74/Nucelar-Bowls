@@ -21,7 +21,7 @@ are those of the original. The speed, the graphics of Bowls, the music, the menu
 - Control in the air, bullets and hitbox by level.
 - Bowls in coloured sprites.
 - A new menu. The cursor keys and the joystick always work. STOP pauses the game.
-- New PT3 music. F3 turns it off and on.
+- New PT3 music. F3 turns it off and on. On the menu, F1 opens the music mode: left and right change the song.
 - Cheats: F4 infinite lives, F5 immunity.
 - "NUCELAR BOWLS" on the truck, on the loading screen and in the voice.
 - The loading screen waits for a key.

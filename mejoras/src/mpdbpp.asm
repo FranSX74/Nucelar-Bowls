@@ -905,6 +905,15 @@ teclas_stop:		; MEJORA: CTRL+STOP acaba la partida; STOP o el boton 2 del mando 
 	call 000b7h		;c2b2   ; BREAKX: CTRL+STOP
 	jp c,fin_partida	;c2b5   ; acaba la partida
 	jp PAUSA		;c2b8   ; la pausa, si se pide
+MM_PON3:		; MEJORA: el modo musica (MM_TECLAS): el texto
+	ld c,6
+	call 0ec3fh		; texto (STINPR)
+MM_FIN:
+	pop bc
+	ret
+MM_ON:		defb 0		; 1: el modo musica
+MM_N:		defb 0		; la cancion que suena (0 la del menu)
+MM_TXT:		defb "SONG+1"	; (+ es el espacio de la fuente)
 	defs 0c2cbh-$,0
 
 ; ----------------------------------------------------------------------
@@ -1879,6 +1888,17 @@ VU_OCHO:
 	ld a,014h		; 20 columnas
 	call 0eca8h		; al orden de SCREEN 2 y a la VRAM (0xECA8)
 	ret
+MM_TOCA:		; MEJORA: el modo musica (MM_TECLAS): la cancion A (0x80 + A: sola, y vuelve a empezar)
+	push af
+	or 080h
+	ld c,a
+	call MU_EMPIEZA		; (STINPR)
+	pop af
+MM_PON:
+	ld (MM_N),a
+	add a,"1"
+	ld (MM_TXT+5),a
+	jp MM_PON2
 	defs 0c891h-$,0
 borra_bufer:		; El bufer a cero, con su primera franja (0x280 bytes) a 0x46: el marco de arriba
 	ld a,046h		;c891   ; 0x46: el color del marco
@@ -2184,6 +2204,14 @@ palanca:		; Lo que se pulsa: bit 0 derecha, 1 izquierda, 2 abajo, 3 arriba, 4 di
 			; y el espacio, y a la vez el mando 1 y su boton 1 (PALANCA2, STINPR). Antes: el control elegido
 			; en el menu (0xE906)
 	jp PALANCA2		;cae2
+MM_PON2:		; MEJORA: el modo musica (MM_TECLAS): color 12 y el texto
+	ld hl,03270h		; la fila 18 (tres por debajo de FRANCISCO PAZ), columna 14 (la de MSX)
+	ld bc,48
+	ld a,0c1h
+	call 00056h		; FILVRM
+	ld ix,MM_TXT
+	ld de,01270h
+	jp MM_PON3
 	defs 0cafbh-$,0
 
 ; ----------------------------------------------------------------------
@@ -4221,6 +4249,23 @@ IA_L:
 	or c
 	jr nz,IA_L
 	ret
+MM_FLE:			; MEJORA: el modo musica (MM_TECLAS): derecha o izquierda, la cancion siguiente o la de antes
+	ld a,b
+	and 3
+	jp z,MM_FIN
+	ld a,(MM_N)
+	rr b			; bit 0: derecha
+	jr nc,MM_IZQ
+	inc a
+	cp PT_CANTAS
+	jp c,MM_TOCA
+	xor a
+	jp MM_TOCA
+MM_IZQ:
+	sub 1
+	jp nc,MM_TOCA
+	ld a,PT_CANTAS-1
+	jp MM_TOCA
 	IF TRUCOS
 	defs 0d932h-$,0
 ; TR_NUM (solo en la cinta de trucos): la sala actual, en dos cifras, en el marcador (VRAM 0x02D8), si ha cambiado.
@@ -4273,7 +4318,7 @@ MT_1:
 	and c			; lo recien pulsado
 	bit 4,a
 	jr nz,MT_EMPIEZA
-	ld b,a
+	call MM_TECLAS		; MEJORA: el modo musica (F1); deja B = A
 	ld a,(NIVEL)
 	bit 3,b			; arriba: un nivel mas facil
 	jr z,MT_2
@@ -4305,9 +4350,29 @@ MT_EMPIEZA:
 	call MT_SNS
 	and 010h
 	jr nz,MT_EMPIEZA	; hasta que se suelta el disparo
+	xor a
+	ld (MM_ON),a		; sin modo musica al volver al menu
 	ret			; Z: a jugar
 MT_ANTES:	defb 0ffh
 NIV_CUADROS:	defb 2,3,3,4	; cuadros por vuelta: EPICO 40, DIFICIL 60, NORMAL 60 y FACIL 80 ms a 50 Hz
+; MEJORA. MM_TECLAS: el modo musica del menu. F1 escribe SONG 1 (la cancion del menu, la que suena) en la fila 18,
+; columnas 14-19 (debajo de los creditos de MSX), en color 12; despues derecha e izquierda tocan la cancion siguiente o la de antes (de 1 a
+; PT_CANTAS, que vuelven a empezar al acabar). A = lo recien pulsado (palanca); deja B = A. Va en trozos, en los
+; huecos de MPDBPP: MM_FLE (0xD910), MM_TOCA (0xC87D), MM_PON2 (0xCAE5), MM_PON3 y las variables (0xC2BB)
+MM_TECLAS:
+	ld b,a
+	push bc
+	ld hl,MM_ON
+	ld a,(hl)
+	and a
+	jp nz,MM_FLE		; ya esta: las flechas
+	ld a,6
+	call 00141h		; SNSMAT: la fila 6, F1 en el bit 5 (0: pulsada)
+	and 020h
+	jp nz,MM_FIN
+	inc (hl)		; F1: el modo musica, con la cancion que suena (la 0)
+	xor a
+	jp MM_PON
 	defs 0d9d9h-$,0		; relleno hasta ficha_libre_volcado
 
 ; --------------------------------------------------------------------------

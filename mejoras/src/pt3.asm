@@ -119,9 +119,16 @@ PT_START:
         ld (pt_60),a                    ; 1: a 60 Hz
         xor a
         ld (pt_div),a
+        ld a,c                          ; C = 0x80 + N (el modo musica, F1 en el menu): la cancion N, que vuelve a empezar
+        and 07Fh
+        bit 7,c
+        jr z,.m
+        ld c,0
+.m:     ld e,a
         ld a,c
         ld (pt_modo),a
-        call pt_cancion                 ; la 0 (menu) o la 1 (la primera de la partida)
+        ld a,e
+        call pt_cancion                 ; la 0 (menu), la 1 (la primera de la partida) o la N
         ld a,1
         ld (pt_on),a
         ret
@@ -792,15 +799,15 @@ PT_FRAME:
         call pt_regs
         jp pt_out
 
-; pt_line0: la linea siguiente. Al acabar la cancion: la del menu, otra vez; en la partida, la siguiente de PT_LISTA
+; pt_line0: la linea siguiente. Al acabar la cancion: la del menu (o la del modo musica), otra vez; en la partida, la siguiente de PT_LISTA
 ; (tras la ultima, la 1 otra vez)
 pt_line0:
         call pt_line
         ret nz
         ld a,(pt_modo)
         or a
+        ld a,(pt_cual)                  ; en el modo 0, la misma otra vez
         jr z,.n
-        ld a,(pt_cual)
         inc a
         ld c,a
         add a,a

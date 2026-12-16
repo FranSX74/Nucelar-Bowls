@@ -72,6 +72,10 @@ def main():
     with open(os.path.join(OUT, "musica.inc"), "w") as f:
         for k in ("PT_START", "PT_FRAME", "PT_CALLA"):
             f.write("%s\t\tequ 0%04Xh\n" % (k, sym[k]))
+        # las canciones distintas (el modo musica, F1 en el menu); las repetidas van al final de la lista
+        n = len(set(CANCIONES[:len(bases)]))
+        assert CANCIONES[:n] == list(dict.fromkeys(CANCIONES[:len(bases)]))
+        f.write("PT_CANTAS\t\tequ %d\n" % n)
     print("musica: %s reproductor %d bytes, %d canciones (%s), libres: %s" % (VARIANTE or "normal", len(pt), len(bases),
           ", ".join(CANCIONES[:len(bases)]), [b - a for a, b in HUECOS]))
     return bases

@@ -45,6 +45,13 @@ repositorio. El juego es el mismo: mismas salas, mismos enemigos, mismas reglas.
   enciende la música de la partida. La pausa la calla. El camión del menú se mueve desde el principio: antes
   esperaba a que acabara la música. `vuelca_columnas` (STINPR 0xECA8) corta ahora las interrupciones columna a
   columna: antes las cortaba unos 3 cuadros seguidos y la música del menú perdía la mitad de los ticks.
+- **Modo música.** En el menú, F1 escribe SONG 1 en verde (color 12) 24 pixels por debajo de FRANCISCO PAZ, en la
+  columna de MSX: es la canción del menú, la
+  que suena. Derecha e izquierda tocan la canción siguiente o la anterior, todas las de la versión, y cada una
+  vuelve a empezar al acabar. Al empezar la partida se quita. `MM_TECLAS` (MPDBPP, desde `MENU_TECLAS`) va en
+  trozos en los huecos de MPDBPP (0xD9BF, 0xD910, 0xC87D, 0xCAE5 y 0xC2BB). Llama a `MU_EMPIEZA` (STINPR) con
+  C = 0x80 + la canción: `PT_START` la toca en el modo del menú, que ahora repite la que suena. `PT_CANTAS`
+  (`musica.py`, en `out/musica.inc`) es el número de canciones distintas.
 - **NUCELAR BOWLS.** En el camión del menú y en la chimenea de la pantalla de carga, la L y la E de NUCLEAR
   cambian de sitio. La voz de la carga también dice «Nucelar Bowls»: `voz.py` pasa `voz/nucelar_bowls.mp3`
   (hecho con TTSMaker) a 1 bit, a 6469 Hz, la frecuencia del bucle de NB2. Usa el signo de la voz filtrada
